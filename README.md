@@ -1,0 +1,87 @@
+# IRONPULSE ⚡ – Gym & Fitness App
+
+Eine komplette, professionelle Gym- und Fitness-App im dunklen Premium-Design.
+Workout-Tracking, Trainingspläne, Ernährung, Fortschritt, Gamification und Tools – alles in einer App, komplett auf Deutsch, alle Daten bleiben lokal auf dem Gerät.
+
+![Tech](https://img.shields.io/badge/React%2018-TypeScript-blue) ![Build](https://img.shields.io/badge/Vite-6-purple) ![PWA](https://img.shields.io/badge/PWA-ready-brightgreen)
+
+---
+
+## ✨ Features
+
+### 🏋️ Training
+- **Live-Workout-Modus**: Sätze mit Gewicht × Wiederholungen loggen, abhaken, Workout-Timer läuft mit
+- **Automatischer Rest-Timer** nach jedem Satz (±15 s, Skip, Ton + Vibration), überlebt sogar App-Reloads
+- **PR-Erkennung in Echtzeit**: neuer Bestwert (geschätztes 1RM nach Epley) wird sofort mit Toast gefeiert 🏆
+- **Vorbelegung** mit den Werten des letzten Trainings pro Übung
+- **6 professionelle Trainingspläne**: Push/Pull/Legs, Ganzkörper, Oberkörper/Unterkörper, Kraft 5×5, Home-Workout, HIIT/Fettverbrennung, Booty Builder
+- **Eigener Plan-Builder** mit Sätzen, Wiederholungsbereichen und Pausenzeiten
+- **Workout-Verlauf** mit 4-Wochen-Heatmap, Detailansicht, Wiederholen & Löschen
+
+### 📚 Übungsbibliothek
+- **70+ Übungen** mit deutschen Schritt-für-Schritt-Anleitungen, Profi-Tipps, Muskelgruppen, Equipment und Schwierigkeitsgrad
+- Suche + Filter nach Muskelgruppe
+- **1RM-Verlaufs-Chart** und persönliche Bestwerte pro Übung
+- Eigene Übungen anlegbar
+
+### 📈 Fortschritt
+- Statistiken: Workouts, Trainingszeit, Gesamtvolumen, Sätze
+- **Wochenvolumen-Chart** (8 Wochen) und Rekordliste
+- **Körperdaten-Tracking**: Gewicht, Körperfett, Umfänge (Brust, Taille, Hüfte, Bizeps, Oberschenkel) mit Verlaufs-Chart und BMI
+- **Gamification**: XP, 10 Level (Rookie → Eisen-Legende), 26 Achievements, Streak-System 🔥
+
+### 🍎 Ernährung
+- Kalorien-Tagesbilanz mit Fortschrittsring
+- **Makro-Tracking** (Protein/Kohlenhydrate/Fett) mit Donut-Chart und Zielen
+- **80+ Lebensmittel-Datenbank** (deutsche Lebensmittel inkl. Döner 🌯) + eigene Einträge
+- 4 Mahlzeiten-Kategorien, Tagesnavigation
+- **Wasser-Tracker** mit Tagesziel
+
+### 🧰 Tools
+- **BMI-Rechner** mit Einordnung
+- **Kalorienbedarfs-Rechner** (Mifflin-St-Jeor + Aktivitätslevel + Ziel) mit Makro-Empfehlung, direkt als Ziel übernehmbar
+- **1RM-Rechner** mit Trainingsgewichts-Tabelle (60–95 %)
+- **Scheiben-Rechner** mit visueller Hantelbeladung
+- **HIIT-Intervall-Timer** (u. a. Tabata-Presets) mit Ton-Signalen
+- **Stoppuhr** mit Rundenzeiten
+
+### 🎁 Extras
+- **Täglicher Motivationsspruch** (90+ deutsche Zitate, deterministisch pro Tag)
+- Onboarding mit persönlichen Zielen und automatischer Kalorien-/Makro-Berechnung
+- Konfetti + Zusammenfassung nach jedem Workout
+- **Backup-Export/-Import** als JSON, kompletter Reset möglich
+- PWA-Manifest – als App auf dem Homescreen installierbar
+- Alle Daten bleiben **lokal** (localStorage), kein Account nötig 🔒
+
+## 🎨 Design
+
+- Dunkles Premium-Design: Near-Black-Basis (`#0B0B10`) mit Volt-Lime-Akzent (`#C6FF3E`)
+- Inter Variable (lokal gebundelt), große Zahlen-Typografie für Statistiken
+- Charts nach Datenvisualisierungs-Richtlinien: validierte, farbfehlsichtigkeits-sichere Palette, Hover-Tooltips, ruhige Gridlines
+- Mobile-first (optimiert für Smartphones), auf dem Desktop als zentrierte App-Ansicht mit Ambient-Glow
+
+## 🚀 Entwicklung
+
+```bash
+npm install       # Abhängigkeiten installieren
+npm run dev       # Dev-Server (http://localhost:5173)
+npm run build     # Produktions-Build nach dist/
+npm run preview   # Produktions-Build lokal testen
+```
+
+**Tech-Stack:** React 18 · TypeScript (strict) · Vite 6 · Zustand (persistenter Store) · eigene SVG-Charts · kein Backend
+
+## 📁 Struktur
+
+```
+src/
+├── App.tsx              # Shell, Tab-Navigation, Modus-Umschaltung
+├── types.ts             # Zentrale Typdefinitionen
+├── data/                # Übungen, Pläne, Zitate, Achievements, Lebensmittel
+├── store/store.ts       # Persistenter Zustand-Store (Workouts, PRs, XP, …)
+├── utils/calc.ts        # Formeln (1RM, BMI, TDEE, Streaks) & Formatierung
+├── components/          # UI-Bausteine, Icons, Charts, Übungs-Picker
+├── screens/             # Dashboard, Training, Live-Workout, Übungen,
+│                        # Fortschritt, Ernährung, Mehr/Tools, Onboarding
+└── styles/global.css    # Design-System (Dark Premium)
+```
