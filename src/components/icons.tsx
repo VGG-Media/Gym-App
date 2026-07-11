@@ -239,6 +239,13 @@ export const IconRuler = (p: IconProps) => (
   </svg>
 )
 
+export const IconCamera = (p: IconProps) => (
+  <svg {...base(p)}>
+    <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.2-1.8c.3-.45.8-.7 1.33-.7h2.74c.53 0 1.03.25 1.33.7L15.9 6h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z" />
+    <circle cx="12" cy="12.5" r="3.2" />
+  </svg>
+)
+
 export const IconStopwatch = (p: IconProps) => (
   <svg {...base(p)}>
     <circle cx="12" cy="14" r="7.5" />

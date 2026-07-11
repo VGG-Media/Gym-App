@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../store/store'
 import { FOODS } from '../data/foods'
 import type { MealType, FoodItem } from '../types'
@@ -6,7 +6,18 @@ import { fmtNumber, todayKey, addDays, fmtDateShort } from '../utils/calc'
 import { Sheet, ProgressRing } from '../components/ui'
 import { DonutChart } from '../components/charts'
 import FoodScan from '../components/FoodScan'
-import { IconPlus, IconSearch, IconTrash, IconDrop, IconChevronLeft, IconChevronRight } from '../components/icons'
+import {
+  IconPlus, IconSearch, IconTrash, IconDrop, IconChevronLeft, IconChevronRight, IconCamera,
+} from '../components/icons'
+
+/** Passende Mahlzeit zur aktuellen Uhrzeit (für den Schnell-Scan) */
+function mealByTime(): MealType {
+  const h = new Date().getHours()
+  if (h < 11) return 'breakfast'
+  if (h < 15) return 'lunch'
+  if (h < 18) return 'snack'
+  return 'dinner'
+}
 
 const MEALS: { id: MealType; label: string; emoji: string }[] = [
   { id: 'breakfast', label: 'Frühstück', emoji: '🌅' },
@@ -26,6 +37,7 @@ export default function Nutrition() {
   const addWater = useStore((s) => s.addWater)
   const [date, setDate] = useState(todayKey())
   const [addMeal, setAddMeal] = useState<MealType | null>(null)
+  const [startInScan, setStartInScan] = useState(false)
 
   const dayEntries = useMemo(() => foodEntries.filter((e) => e.date === date), [foodEntries, date])
   const totals = useMemo(
@@ -51,6 +63,17 @@ export default function Nutrition() {
       <div className="topbar">
         <h1>Ernährung</h1>
         <div className="hstack" style={{ gap: 6 }}>
+          <button
+            className="icon-btn scan-topbar-btn"
+            onClick={() => {
+              setStartInScan(true)
+              setAddMeal(mealByTime())
+            }}
+            aria-label="Essen mit KI scannen"
+            title="Essen fotografieren & automatisch tracken"
+          >
+            <IconCamera size={18} />
+          </button>
           <button className="icon-btn" onClick={() => setDate(addDays(date, -1))} aria-label="Vorheriger Tag">
             <IconChevronLeft size={17} />
           </button>
@@ -186,14 +209,27 @@ export default function Nutrition() {
         )
       })}
 
-      <AddFoodSheet meal={addMeal} date={date} onClose={() => setAddMeal(null)} />
+      <AddFoodSheet
+        meal={addMeal}
+        date={date}
+        startInScan={startInScan}
+        onClose={() => {
+          setAddMeal(null)
+          setStartInScan(false)
+        }}
+      />
     </div>
   )
 }
 
 // ─── Lebensmittel hinzufügen ────────────────────────────────────────────────
 
-function AddFoodSheet({ meal, date, onClose }: { meal: MealType | null; date: string; onClose: () => void }) {
+function AddFoodSheet({ meal, date, startInScan = false, onClose }: {
+  meal: MealType | null
+  date: string
+  startInScan?: boolean
+  onClose: () => void
+}) {
   const addFoodEntry = useStore((s) => s.addFoodEntry)
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<FoodItem | null>(null)
@@ -201,6 +237,11 @@ function AddFoodSheet({ meal, date, onClose }: { meal: MealType | null; date: st
   const [customMode, setCustomMode] = useState(false)
   const [scanMode, setScanMode] = useState(false)
   const [custom, setCustom] = useState({ name: '', kcal: '', protein: '', carbs: '', fat: '' })
+
+  // Schnell-Scan aus der Topbar: Sheet direkt im Scan-Modus öffnen
+  useEffect(() => {
+    if (meal) setScanMode(startInScan)
+  }, [meal, startInScan])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

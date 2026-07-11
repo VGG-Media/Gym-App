@@ -1188,6 +1188,12 @@ h3 {
 
 /* ─── KI-Foto-Scan ───────────────────────────────────────────────────────── */
 
+.scan-topbar-btn {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
 .scan-drop {
   width: 100%;
   display: flex;

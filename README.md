@@ -1,5 +1,7 @@
 # IRONPULSE ⚡ – Gym & Fitness App
 
+**🌐 Live ausprobieren: [vgg-media.github.io/Gym-App](https://vgg-media.github.io/Gym-App/)** – auf dem Handy öffnen und über „Zum Home-Bildschirm hinzufügen" wie eine echte App installieren.
+
 Eine komplette, professionelle Gym- und Fitness-App im dunklen Premium-Design.
 Workout-Tracking, Trainingspläne, Ernährung, Fortschritt, Gamification und Tools – alles in einer App, komplett auf Deutsch, alle Daten bleiben lokal auf dem Gerät.
 
