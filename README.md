@@ -43,6 +43,7 @@ Workout-Tracking, Trainingspläne, Ernährung, Fortschritt, Gamification und Too
 - Kalorien-Tagesbilanz mit Fortschrittsring
 - **Makro-Tracking** (Protein/Kohlenhydrate/Fett) mit Donut-Chart und Zielen
 - **80+ Lebensmittel-Datenbank** (deutsche Lebensmittel inkl. Döner 🌯) + eigene Einträge
+- **📸 KI-Foto-Erkennung**: Essen fotografieren → Claude Vision erkennt die Lebensmittel, schätzt Portionen und trägt Kalorien + Makros automatisch ein. Ergebnisse vor dem Übernehmen editierbar (Mengen skalieren die Nährwerte mit). BYOK: eigener Claude API-Schlüssel, bleibt lokal auf dem Gerät (Modell wählbar: Opus 4.8 / Sonnet 5 / Haiku 4.5)
 - 4 Mahlzeiten-Kategorien, Tagesnavigation
 - **Wasser-Tracker** mit Tagesziel
 

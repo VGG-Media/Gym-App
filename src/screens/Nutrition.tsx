@@ -5,6 +5,7 @@ import type { MealType, FoodItem } from '../types'
 import { fmtNumber, todayKey, addDays, fmtDateShort } from '../utils/calc'
 import { Sheet, ProgressRing } from '../components/ui'
 import { DonutChart } from '../components/charts'
+import FoodScan from '../components/FoodScan'
 import { IconPlus, IconSearch, IconTrash, IconDrop, IconChevronLeft, IconChevronRight } from '../components/icons'
 
 const MEALS: { id: MealType; label: string; emoji: string }[] = [
@@ -198,6 +199,7 @@ function AddFoodSheet({ meal, date, onClose }: { meal: MealType | null; date: st
   const [selected, setSelected] = useState<FoodItem | null>(null)
   const [grams, setGrams] = useState(100)
   const [customMode, setCustomMode] = useState(false)
+  const [scanMode, setScanMode] = useState(false)
   const [custom, setCustom] = useState({ name: '', kcal: '', protein: '', carbs: '', fat: '' })
 
   const filtered = useMemo(() => {
@@ -210,6 +212,7 @@ function AddFoodSheet({ meal, date, onClose }: { meal: MealType | null; date: st
     setSelected(null)
     setGrams(100)
     setCustomMode(false)
+    setScanMode(false)
     setCustom({ name: '', kcal: '', protein: '', carbs: '', fat: '' })
   }
 
@@ -250,9 +253,23 @@ function AddFoodSheet({ meal, date, onClose }: { meal: MealType | null; date: st
   }
 
   return (
-    <Sheet open={!!meal} onClose={close} title="Lebensmittel hinzufügen">
-      {!selected && !customMode && (
+    <Sheet open={!!meal} onClose={close} title={scanMode ? 'Essen scannen' : 'Lebensmittel hinzufügen'}>
+      {scanMode && meal && (
+        <FoodScan
+          onBack={() => setScanMode(false)}
+          onAdd={(items) => {
+            for (const item of items) {
+              addFoodEntry({ date, meal, ...item })
+            }
+            close()
+          }}
+        />
+      )}
+      {!scanMode && !selected && !customMode && (
         <>
+          <button className="btn btn-primary btn-block scan-cta" style={{ marginBottom: 12 }} onClick={() => setScanMode(true)}>
+            📸 Mit KI scannen – Foto vom Essen machen
+          </button>
           <div style={{ position: 'relative', marginBottom: 12 }}>
             <IconSearch size={17} style={{ position: 'absolute', left: 13, top: 13, color: 'var(--text-3)' }} />
             <input

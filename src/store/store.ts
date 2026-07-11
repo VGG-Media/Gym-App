@@ -112,6 +112,12 @@ interface AppState {
   soundOn: boolean
   setSoundOn: (v: boolean) => void
 
+  // KI-Foto-Erkennung (BYOK – Schlüssel bleibt lokal auf dem Gerät)
+  apiKey: string
+  setApiKey: (k: string) => void
+  scanModel: string
+  setScanModel: (m: string) => void
+
   // Daten
   resetAll: () => void
 }
@@ -679,6 +685,11 @@ export const useStore = create<AppState>()(
       soundOn: true,
       setSoundOn: (v) => set({ soundOn: v }),
 
+      apiKey: '',
+      setApiKey: (k) => set({ apiKey: k.trim() }),
+      scanModel: 'claude-opus-4-8',
+      setScanModel: (m) => set({ scanModel: m }),
+
       resetAll: () =>
         set({
           profile: defaultProfile,
@@ -723,6 +734,8 @@ export const useStore = create<AppState>()(
         unlockedAchievements: st.unlockedAchievements,
         soundOn: st.soundOn,
         restTimer: st.restTimer,
+        apiKey: st.apiKey,
+        scanModel: st.scanModel,
         coins: st.coins,
         freezes: st.freezes,
         freezeUsedDays: st.freezeUsedDays,

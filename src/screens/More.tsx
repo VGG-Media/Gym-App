@@ -5,6 +5,7 @@ import {
   GOAL_LABELS, macroTargets, goalCalorieAdjustment,
 } from '../utils/calc'
 import type { Goal } from '../types'
+import { SCAN_MODELS } from '../utils/foodScan'
 import { Sheet, Segmented } from '../components/ui'
 import {
   IconChevronLeft, IconChevronRight, IconScale, IconTarget, IconBolt, IconTimer,
@@ -155,19 +156,22 @@ export default function More() {
       <div className="section-title">
         <h2>Einstellungen</h2>
       </div>
-      <div className="card">
-        <div className="row-between">
-          <div className="hstack" style={{ gap: 10 }}>
-            <IconSettings size={17} style={{ color: 'var(--text-2)' }} />
-            <span style={{ fontSize: 14, fontWeight: 600 }}>Timer-Sound</span>
+      <div className="stack">
+        <div className="card">
+          <div className="row-between">
+            <div className="hstack" style={{ gap: 10 }}>
+              <IconSettings size={17} style={{ color: 'var(--text-2)' }} />
+              <span style={{ fontSize: 14, fontWeight: 600 }}>Timer-Sound</span>
+            </div>
+            <button
+              className={`chip ${soundOn ? 'active' : ''}`}
+              onClick={() => setSoundOn(!soundOn)}
+            >
+              {soundOn ? 'An' : 'Aus'}
+            </button>
           </div>
-          <button
-            className={`chip ${soundOn ? 'active' : ''}`}
-            onClick={() => setSoundOn(!soundOn)}
-          >
-            {soundOn ? 'An' : 'Aus'}
-          </button>
         </div>
+        <AiSettingsCard />
       </div>
 
       {/* Daten */}
@@ -247,6 +251,81 @@ export default function More() {
           </button>
         </div>
       </Sheet>
+    </div>
+  )
+}
+
+// ─── KI-Foto-Erkennung ──────────────────────────────────────────────────────
+
+function AiSettingsCard() {
+  const apiKey = useStore((s) => s.apiKey)
+  const setApiKey = useStore((s) => s.setApiKey)
+  const scanModel = useStore((s) => s.scanModel)
+  const setScanModel = useStore((s) => s.setScanModel)
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+
+  return (
+    <div className="card">
+      <div className="row-between" style={{ marginBottom: 4 }}>
+        <div className="hstack" style={{ gap: 10 }}>
+          <span style={{ fontSize: 16 }}>📸</span>
+          <span style={{ fontSize: 14, fontWeight: 600 }}>KI-Foto-Erkennung (Essen)</span>
+        </div>
+        {apiKey ? <span className="badge badge-success">Aktiv</span> : <span className="badge badge-muted">Nicht eingerichtet</span>}
+      </div>
+      <p className="tiny" style={{ marginBottom: 12 }}>
+        Eigener Claude API-Schlüssel (bleibt lokal auf dem Gerät, ist nicht im Backup enthalten).
+        Schlüssel gibt es auf console.anthropic.com.
+      </p>
+
+      {editing || !apiKey ? (
+        <div className="stack" style={{ gap: 8 }}>
+          <input
+            className="input"
+            type="password"
+            placeholder="sk-ant-…"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            autoComplete="off"
+          />
+          <div className="hstack">
+            <button
+              className="btn btn-primary btn-sm btn-block"
+              disabled={!draft.trim().startsWith('sk-ant-')}
+              onClick={() => {
+                setApiKey(draft)
+                setDraft('')
+                setEditing(false)
+              }}
+            >
+              Speichern
+            </button>
+            {apiKey && (
+              <button className="btn btn-secondary btn-sm" onClick={() => { setEditing(false); setDraft('') }}>
+                Abbrechen
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="hstack" style={{ gap: 8 }}>
+          <span className="badge badge-muted" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {apiKey.slice(0, 10)}…{apiKey.slice(-4)}
+          </span>
+          <button className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>Ändern</button>
+          <button className="btn btn-danger btn-sm" onClick={() => setApiKey('')}>Entfernen</button>
+        </div>
+      )}
+
+      <div className="field" style={{ marginTop: 12 }}>
+        <label>KI-Modell für die Analyse</label>
+        <select className="select" value={scanModel} onChange={(e) => setScanModel(e.target.value)}>
+          {SCAN_MODELS.map((m) => (
+            <option key={m.id} value={m.id}>{m.label}</option>
+          ))}
+        </select>
+      </div>
     </div>
   )
 }
