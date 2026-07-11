@@ -170,6 +170,9 @@ export interface AchievementStats {
   bodyEntries: number
   distinctExercises: number
   weekWorkouts: number
+  perfectDays: number
+  chestsOpened: number
+  themesOwned: number
 }
 
 // ─── Profil & Einstellungen ─────────────────────────────────────────────────

@@ -85,7 +85,7 @@ export default function WorkoutSummaryScreen() {
         </div>
         <h1>Workout abgeschlossen!</h1>
         <p className="muted" style={{ marginTop: 6 }}>
-          {summary.workout.name} · +{fmtNumber(summary.xpGained)} XP
+          {summary.workout.name} · +{fmtNumber(summary.xpGained)} XP · +{fmtNumber(summary.coinsGained)} 🪙
         </p>
       </div>
 

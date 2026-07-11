@@ -7,8 +7,13 @@ import type {
 import { EXERCISES } from '../data/exercises'
 import { ACHIEVEMENTS } from '../data/achievements'
 import {
+  questsForDay, rollChest, THEMES,
+  QUEST_COIN_REWARD, WORKOUT_COIN_REWARD, WEEKLY_COIN_REWARD, MONTHLY_COIN_REWARD,
+  FREEZE_PRICE, MAX_FREEZES,
+} from '../data/quests'
+import {
   uid, todayKey, toDateKey, epley1RM, workoutVolume, workoutSetCount,
-  calcStreak, calcBestStreak, weekStartKey, addDays,
+  calcStreak, calcBestStreak, weekStartKey, addDays, monthKey,
 } from '../utils/calc'
 
 export interface WorkoutSummary {
@@ -18,8 +23,11 @@ export interface WorkoutSummary {
   durationMs: number
   prs: { exerciseId: string; weight: number; reps: number }[]
   xpGained: number
+  coinsGained: number
   newAchievements: string[]
 }
+
+export type ToastKind = 'achievement' | 'pr' | 'info' | 'quest' | 'coin'
 
 interface AppState {
   // Navigation
@@ -80,9 +88,25 @@ interface AppState {
   // Gamification
   xp: number
   unlockedAchievements: Record<string, number> // id -> Zeitstempel
-  toastQueue: { id: string; kind: 'achievement' | 'pr' | 'info'; title: string; subtitle?: string }[]
-  pushToast: (t: { kind: 'achievement' | 'pr' | 'info'; title: string; subtitle?: string }) => void
+  toastQueue: { id: string; kind: ToastKind; title: string; subtitle?: string }[]
+  pushToast: (t: { kind: ToastKind; title: string; subtitle?: string }) => void
   popToast: () => void
+
+  // Belohnungssystem
+  coins: number
+  freezes: number // Streak-Schutz im Inventar
+  freezeUsedDays: string[] // Tage, die durch Streak-Schutz gerettet wurden
+  questDone: Record<string, string[]> // dateKey -> erledigte Quest-IDs
+  chestOpened: Record<string, number> // dateKey -> gewonnene Coins
+  weeklyClaimed: string[] // weekStartKeys mit kassierter Wochen-Challenge
+  monthlyBadges: string[] // monthKeys mit Saison-Abzeichen
+  ownedThemes: string[]
+  activeTheme: string
+  syncRewards: () => void
+  openChest: () => { coins: number; label: string } | null
+  buyFreeze: () => void
+  buyTheme: (id: string) => void
+  setTheme: (id: string) => void
 
   // Einstellungen
   soundOn: boolean
@@ -122,9 +146,25 @@ function lastSetsFor(workouts: Workout[], exerciseId: string): WorkoutSet[] | nu
   return null
 }
 
-function computeAchievementStats(state: Pick<AppState, 'workouts' | 'prs' | 'waterLogs' | 'bodyEntries' | 'profile'>): AchievementStats {
-  const { workouts, prs, waterLogs, bodyEntries, profile } = state
-  const days = new Set(workouts.map((w) => toDateKey(w.startedAt)))
+type RewardInputs = Pick<
+  AppState,
+  'workouts' | 'prs' | 'waterLogs' | 'bodyEntries' | 'profile' | 'questDone' | 'chestOpened' | 'ownedThemes' | 'freezeUsedDays'
+>
+
+/** Aktive Tage = Workout ODER ≥2 erledigte Tages-Quests ODER Streak-Schutz.
+ *  So halten auch gesunde Ruhetage (Wasser, Ernährung, Tracking) die Streak. */
+function activityDaySet(s: Pick<RewardInputs, 'workouts' | 'questDone' | 'freezeUsedDays'>): Set<string> {
+  const days = new Set(s.workouts.map((w) => toDateKey(w.startedAt)))
+  for (const [day, ids] of Object.entries(s.questDone)) {
+    if (ids.length >= 2) days.add(day)
+  }
+  for (const day of s.freezeUsedDays) days.add(day)
+  return days
+}
+
+function computeAchievementStats(state: RewardInputs): AchievementStats {
+  const { workouts, prs, waterLogs, bodyEntries, profile, questDone, chestOpened, ownedThemes } = state
+  const days = activityDaySet(state)
   const weekStart = weekStartKey()
   let totalVolume = 0
   let totalSets = 0
@@ -158,6 +198,9 @@ function computeAchievementStats(state: Pick<AppState, 'workouts' | 'prs' | 'wat
     bodyEntries: bodyEntries.length,
     distinctExercises: distinct.size,
     weekWorkouts,
+    perfectDays: Object.values(questDone).filter((ids) => ids.length >= 3).length,
+    chestsOpened: Object.keys(chestOpened).length,
+    themesOwned: ownedThemes.filter((t) => t !== 'volt').length,
   }
 }
 
@@ -370,9 +413,13 @@ export const useStore = create<AppState>()(
 
         const workouts = [...st.workouts, finished]
         let xpGained = 50 + prList.length * 25
+        let coinsGained = WORKOUT_COIN_REWARD
 
         // Achievements prüfen
-        const stats = computeAchievementStats({ workouts, prs: newPrs, waterLogs: st.waterLogs, bodyEntries: st.bodyEntries, profile: st.profile })
+        const stats = computeAchievementStats({
+          workouts, prs: newPrs, waterLogs: st.waterLogs, bodyEntries: st.bodyEntries, profile: st.profile,
+          questDone: st.questDone, chestOpened: st.chestOpened, ownedThemes: st.ownedThemes, freezeUsedDays: st.freezeUsedDays,
+        })
         const newAchievements: string[] = []
         const unlocked = { ...st.unlockedAchievements }
         for (const a of ACHIEVEMENTS) {
@@ -380,6 +427,7 @@ export const useStore = create<AppState>()(
             unlocked[a.id] = Date.now()
             newAchievements.push(a.id)
             xpGained += a.xp
+            coinsGained += Math.round(a.xp / 2)
           }
         }
 
@@ -390,6 +438,7 @@ export const useStore = create<AppState>()(
           durationMs: (finished.endedAt ?? Date.now()) - finished.startedAt,
           prs: prList,
           xpGained,
+          coinsGained,
           newAchievements,
         }
 
@@ -399,9 +448,12 @@ export const useStore = create<AppState>()(
           activeWorkout: null,
           restTimer: null,
           xp: st.xp + xpGained,
+          coins: st.coins + coinsGained,
           unlockedAchievements: unlocked,
           lastSummary: summary,
         })
+        // Quests, Wochen-Challenge & Saison-Abzeichen zentral nachziehen
+        get().syncRewards()
         return summary
       },
 
@@ -427,49 +479,34 @@ export const useStore = create<AppState>()(
         }),
 
       bodyEntries: [],
-      addBodyEntry: (e) =>
+      addBodyEntry: (e) => {
         set((st) => {
           const entry: BodyEntry = { ...e, id: uid() }
           const entries = [...st.bodyEntries.filter((x) => x.date !== e.date), entry].sort((a, b) =>
             a.date.localeCompare(b.date),
           )
-          // Achievement-Check für Körperdaten
-          const stats = computeAchievementStats({ ...st, bodyEntries: entries })
-          const unlocked = { ...st.unlockedAchievements }
-          let xpBonus = 0
-          for (const a of ACHIEVEMENTS) {
-            if (!unlocked[a.id] && a.check(stats)) {
-              unlocked[a.id] = Date.now()
-              xpBonus += a.xp
-              st.pushToast({ kind: 'achievement', title: a.title, subtitle: a.description })
-            }
-          }
-          return { bodyEntries: entries, unlockedAchievements: unlocked, xp: st.xp + xpBonus }
-        }),
+          return { bodyEntries: entries }
+        })
+        get().syncRewards()
+      },
       deleteBodyEntry: (id) => set((st) => ({ bodyEntries: st.bodyEntries.filter((e) => e.id !== id) })),
 
       foodEntries: [],
-      addFoodEntry: (e) => set((st) => ({ foodEntries: [...st.foodEntries, { ...e, id: uid() }] })),
+      addFoodEntry: (e) => {
+        set((st) => ({ foodEntries: [...st.foodEntries, { ...e, id: uid() }] }))
+        get().syncRewards()
+      },
       deleteFoodEntry: (id) => set((st) => ({ foodEntries: st.foodEntries.filter((e) => e.id !== id) })),
 
       waterLogs: {},
-      addWater: (ml) =>
+      addWater: (ml) => {
         set((st) => {
           const key = todayKey()
           const next = Math.max(0, (st.waterLogs[key] ?? 0) + ml)
-          const waterLogs = { ...st.waterLogs, [key]: next }
-          const stats = computeAchievementStats({ ...st, waterLogs })
-          const unlocked = { ...st.unlockedAchievements }
-          let xpBonus = 0
-          for (const a of ACHIEVEMENTS) {
-            if (!unlocked[a.id] && a.check(stats)) {
-              unlocked[a.id] = Date.now()
-              xpBonus += a.xp
-              st.pushToast({ kind: 'achievement', title: a.title, subtitle: a.description })
-            }
-          }
-          return { waterLogs, unlockedAchievements: unlocked, xp: st.xp + xpBonus }
-        }),
+          return { waterLogs: { ...st.waterLogs, [key]: next } }
+        })
+        get().syncRewards()
+      },
 
       customExercises: [],
       addCustomExercise: (e) =>
@@ -487,6 +524,157 @@ export const useStore = create<AppState>()(
       toastQueue: [],
       pushToast: (t) => set((st) => ({ toastQueue: [...st.toastQueue, { ...t, id: uid() }] })),
       popToast: () => set((st) => ({ toastQueue: st.toastQueue.slice(1) })),
+
+      // ─── Belohnungssystem ───────────────────────────────────────────────
+      coins: 0,
+      freezes: 0,
+      freezeUsedDays: [],
+      questDone: {},
+      chestOpened: {},
+      weeklyClaimed: [],
+      monthlyBadges: [],
+      ownedThemes: ['volt'],
+      activeTheme: 'volt',
+
+      /** Zentrale Belohnungslogik: prüft Quests, Wochen-Challenge,
+       *  Saison-Abzeichen, Streak-Schutz-Verbrauch und Achievements. */
+      syncRewards: () => {
+        const st = get()
+        const today = todayKey()
+        const snapshot = {
+          workouts: st.workouts,
+          waterLogs: st.waterLogs,
+          foodEntries: st.foodEntries,
+          bodyEntries: st.bodyEntries,
+          profile: st.profile,
+        }
+
+        let coinsDelta = 0
+        let xpDelta = 0
+        const toasts: { kind: ToastKind; title: string; subtitle?: string }[] = []
+        const patch: Partial<AppState> = {}
+
+        // 1) Tages-Quests automatisch gutschreiben
+        const quests = questsForDay(today)
+        const doneToday = st.questDone[today] ?? []
+        const newDone = [...doneToday]
+        for (const q of quests) {
+          if (!newDone.includes(q.id) && q.progress(snapshot, today) >= q.target(st.profile)) {
+            newDone.push(q.id)
+            coinsDelta += QUEST_COIN_REWARD
+            toasts.push({ kind: 'quest', title: `Quest geschafft! ${q.icon}`, subtitle: `+${QUEST_COIN_REWARD} Coins` })
+          }
+        }
+        const questDone = newDone.length !== doneToday.length ? { ...st.questDone, [today]: newDone } : st.questDone
+        if (questDone !== st.questDone) patch.questDone = questDone
+
+        // 2) Wochen-Challenge: Wochenziel erreicht → Bonus
+        const ws = weekStartKey()
+        const weekWorkouts = st.workouts.filter((w) => toDateKey(w.startedAt) >= ws).length
+        let weeklyClaimed = st.weeklyClaimed
+        if (weekWorkouts >= st.profile.weeklyGoal && !weeklyClaimed.includes(ws)) {
+          weeklyClaimed = [...weeklyClaimed, ws]
+          patch.weeklyClaimed = weeklyClaimed
+          coinsDelta += WEEKLY_COIN_REWARD
+          toasts.push({ kind: 'coin', title: 'Wochen-Challenge geschafft! 🏁', subtitle: `+${WEEKLY_COIN_REWARD} Coins` })
+        }
+
+        // 3) Saison-Abzeichen: Monatsziel (Wochenziel × 4)
+        const mk = monthKey()
+        const monthWorkouts = st.workouts.filter((w) => toDateKey(w.startedAt).slice(0, 7) === mk).length
+        let monthlyBadges = st.monthlyBadges
+        if (monthWorkouts >= st.profile.weeklyGoal * 4 && !monthlyBadges.includes(mk)) {
+          monthlyBadges = [...monthlyBadges, mk]
+          patch.monthlyBadges = monthlyBadges
+          coinsDelta += MONTHLY_COIN_REWARD
+          toasts.push({ kind: 'achievement', title: 'Saison-Abzeichen verdient! 🗓️', subtitle: `+${MONTHLY_COIN_REWARD} Coins` })
+        }
+
+        // 4) Streak-Schutz: Lücke bis gestern automatisch überbrücken,
+        //    wenn genug Schutz-Items vorhanden sind und es eine Streak zu retten gibt
+        let freezes = st.freezes
+        let freezeUsedDays = st.freezeUsedDays
+        const activity = activityDaySet({ workouts: st.workouts, questDone, freezeUsedDays })
+        if (!activity.has(addDays(today, -1)) && freezes > 0) {
+          const gap: string[] = []
+          let cursor = addDays(today, -1)
+          while (!activity.has(cursor) && gap.length <= MAX_FREEZES) {
+            gap.push(cursor)
+            cursor = addDays(cursor, -1)
+          }
+          if (gap.length > 0 && gap.length <= freezes && activity.has(cursor)) {
+            freezes -= gap.length
+            freezeUsedDays = [...freezeUsedDays, ...gap]
+            patch.freezes = freezes
+            patch.freezeUsedDays = freezeUsedDays
+            toasts.push({
+              kind: 'info',
+              title: `Streak-Schutz eingesetzt 🛡️`,
+              subtitle: `${gap.length} ${gap.length === 1 ? 'Tag' : 'Tage'} überbrückt – deine Streak lebt!`,
+            })
+          }
+        }
+
+        // 5) Achievements zentral prüfen
+        const stats = computeAchievementStats({
+          ...snapshot, prs: st.prs, questDone,
+          chestOpened: st.chestOpened, ownedThemes: st.ownedThemes, freezeUsedDays,
+        })
+        const unlocked = { ...st.unlockedAchievements }
+        let anyAchievement = false
+        for (const a of ACHIEVEMENTS) {
+          if (!unlocked[a.id] && a.check(stats)) {
+            unlocked[a.id] = Date.now()
+            anyAchievement = true
+            xpDelta += a.xp
+            coinsDelta += Math.round(a.xp / 2)
+            toasts.push({ kind: 'achievement', title: a.title, subtitle: a.description })
+          }
+        }
+        if (anyAchievement) patch.unlockedAchievements = unlocked
+
+        if (coinsDelta > 0) patch.coins = st.coins + coinsDelta
+        if (xpDelta > 0) patch.xp = st.xp + xpDelta
+        if (Object.keys(patch).length > 0) set(patch)
+        for (const t of toasts) get().pushToast(t)
+      },
+
+      openChest: () => {
+        const st = get()
+        const today = todayKey()
+        const done = st.questDone[today] ?? []
+        if (done.length < 3 || st.chestOpened[today] !== undefined) return null
+        const roll = rollChest()
+        set({
+          chestOpened: { ...st.chestOpened, [today]: roll.coins },
+          coins: st.coins + roll.coins,
+        })
+        get().pushToast({ kind: 'coin', title: `+${roll.coins} Coins – ${roll.label}`, subtitle: 'Belohnungs-Truhe geöffnet' })
+        get().syncRewards() // Schatzjäger-Achievement
+        return roll
+      },
+
+      buyFreeze: () => {
+        const st = get()
+        if (st.coins < FREEZE_PRICE || st.freezes >= MAX_FREEZES) return
+        set({ coins: st.coins - FREEZE_PRICE, freezes: st.freezes + 1 })
+        get().pushToast({ kind: 'info', title: 'Streak-Schutz gekauft 🛡️', subtitle: 'Wird automatisch eingesetzt, wenn du einen Tag verpasst.' })
+      },
+
+      buyTheme: (id) => {
+        const st = get()
+        const theme = THEMES.find((t) => t.id === id)
+        if (!theme || st.ownedThemes.includes(id) || st.coins < theme.price) return
+        set({ coins: st.coins - theme.price, ownedThemes: [...st.ownedThemes, id], activeTheme: id })
+        get().pushToast({ kind: 'coin', title: `Theme „${theme.name}“ freigeschaltet 🎨` })
+        get().syncRewards() // Stilbewusst-Achievement
+      },
+
+      setTheme: (id) => {
+        const st = get()
+        if (!st.ownedThemes.includes(id)) return
+        set({ activeTheme: id })
+      },
 
       soundOn: true,
       setSoundOn: (v) => set({ soundOn: v }),
@@ -508,6 +696,15 @@ export const useStore = create<AppState>()(
           toastQueue: [],
           restTimer: null,
           screen: 'dashboard',
+          coins: 0,
+          freezes: 0,
+          freezeUsedDays: [],
+          questDone: {},
+          chestOpened: {},
+          weeklyClaimed: [],
+          monthlyBadges: [],
+          ownedThemes: ['volt'],
+          activeTheme: 'volt',
         }),
     }),
     {
@@ -526,6 +723,15 @@ export const useStore = create<AppState>()(
         unlockedAchievements: st.unlockedAchievements,
         soundOn: st.soundOn,
         restTimer: st.restTimer,
+        coins: st.coins,
+        freezes: st.freezes,
+        freezeUsedDays: st.freezeUsedDays,
+        questDone: st.questDone,
+        chestOpened: st.chestOpened,
+        weeklyClaimed: st.weeklyClaimed,
+        monthlyBadges: st.monthlyBadges,
+        ownedThemes: st.ownedThemes,
+        activeTheme: st.activeTheme,
       }),
     },
   ),
@@ -536,7 +742,9 @@ export const useStore = create<AppState>()(
 export function useStats() {
   const workouts = useStore((s) => s.workouts)
   const prs = useStore((s) => s.prs)
-  const days = new Set(workouts.map((w) => toDateKey(w.startedAt)))
+  const questDone = useStore((s) => s.questDone)
+  const freezeUsedDays = useStore((s) => s.freezeUsedDays)
+  const days = activityDaySet({ workouts, questDone, freezeUsedDays })
   let totalVolume = 0
   let totalSets = 0
   let totalMs = 0

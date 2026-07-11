@@ -29,11 +29,27 @@ export default function App() {
   const onboarded = useStore((s) => s.profile.onboarded)
   const activeWorkoutId = useStore((s) => s.activeWorkout?.id ?? null)
   const hasSummary = useStore((s) => s.lastSummary !== null)
+  const activeTheme = useStore((s) => s.activeTheme)
+  const syncRewards = useStore((s) => s.syncRewards)
 
   // Bei jedem Ansichtswechsel nach oben scrollen
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [screen, activeWorkoutId, hasSummary, onboarded])
+
+  // Freigeschaltetes Theme anwenden
+  useEffect(() => {
+    if (activeTheme && activeTheme !== 'volt') {
+      document.documentElement.dataset.theme = activeTheme
+    } else {
+      delete document.documentElement.dataset.theme
+    }
+  }, [activeTheme])
+
+  // Beim App-Start: Quests/Challenges nachziehen & Streak-Schutz einsetzen
+  useEffect(() => {
+    if (onboarded) syncRewards()
+  }, [onboarded, syncRewards])
 
   const mode = !onboarded ? 'onboarding' : hasSummary ? 'summary' : activeWorkoutId ? 'live' : 'tabs'
 

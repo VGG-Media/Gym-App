@@ -4,6 +4,7 @@ import { getExercise } from '../data/exercises'
 import { ACHIEVEMENTS, levelForXp } from '../data/achievements'
 import {
   fmtCompact, fmtNumber, fmtDuration, fmtDateShort, todayKey, bmi, bmiCategory,
+  monthKey, fmtMonth, toDateKey,
 } from '../utils/calc'
 import { Segmented, StatTile, EmptyState, ProgressRing, Sheet } from '../components/ui'
 import { LineChart, BarChart } from '../components/charts'
@@ -257,8 +258,16 @@ function BodyFormSheet({
 function AwardsTab() {
   const xp = useStore((s) => s.xp)
   const unlocked = useStore((s) => s.unlockedAchievements)
+  const monthlyBadges = useStore((s) => s.monthlyBadges)
+  const workouts = useStore((s) => s.workouts)
+  const weeklyGoal = useStore((s) => s.profile.weeklyGoal)
   const level = levelForXp(xp)
   const unlockedCount = Object.keys(unlocked).length
+
+  const mk = monthKey()
+  const monthWorkouts = workouts.filter((w) => toDateKey(w.startedAt).slice(0, 7) === mk).length
+  const monthTarget = weeklyGoal * 4
+  const currentEarned = monthlyBadges.includes(mk)
 
   return (
     <div className="stack-lg">
@@ -279,6 +288,37 @@ function AwardsTab() {
             </p>
           </div>
         </div>
+      </div>
+
+      {/* Saison-Abzeichen: jeden Monat neu verdienbar (Wochenziel × 4 Workouts) */}
+      <div>
+        <div className="row-between" style={{ marginBottom: 10 }}>
+          <h2 style={{ fontSize: 17 }}>Saison-Abzeichen</h2>
+          <span className="badge badge-warn">🗓️ {monthlyBadges.length}</span>
+        </div>
+        <div className="grid-3">
+          {!currentEarned && (
+            <div className="badge-month" style={{ borderColor: 'var(--border)', opacity: 0.85 }}>
+              <span className="m-icon" style={{ filter: 'grayscale(1)', opacity: 0.5 }}>🏵️</span>
+              <span className="m-name">{fmtMonth(mk)}</span>
+              <span className="tiny">
+                {monthWorkouts}/{monthTarget} Workouts
+              </span>
+            </div>
+          )}
+          {[...monthlyBadges].reverse().map((m) => (
+            <div key={m} className="badge-month">
+              <span className="m-icon">🏵️</span>
+              <span className="m-name">{fmtMonth(m)}</span>
+              <span className="tiny">Verdient ✓</span>
+            </div>
+          ))}
+        </div>
+        {monthlyBadges.length === 0 && (
+          <p className="tiny" style={{ marginTop: 8 }}>
+            Absolviere {monthTarget} Workouts in diesem Monat, um das Abzeichen „{fmtMonth(mk)}“ zu verdienen.
+          </p>
+        )}
       </div>
 
       <div className="row-between">

@@ -28,7 +28,16 @@ Workout-Tracking, Trainingspläne, Ernährung, Fortschritt, Gamification und Too
 - Statistiken: Workouts, Trainingszeit, Gesamtvolumen, Sätze
 - **Wochenvolumen-Chart** (8 Wochen) und Rekordliste
 - **Körperdaten-Tracking**: Gewicht, Körperfett, Umfänge (Brust, Taille, Hüfte, Bizeps, Oberschenkel) mit Verlaufs-Chart und BMI
-- **Gamification**: XP, 10 Level (Rookie → Eisen-Legende), 26 Achievements, Streak-System 🔥
+- **Gamification**: XP, 10 Level (Rookie → Eisen-Legende), 30 Achievements, Streak-System 🔥
+
+### 🎁 Belohnungssystem (Retention-Loop)
+- **3 Tages-Quests** täglich neu (1× Training + 2× Lifestyle) – automatisch getrackt, je +10 🪙
+- **Iron-Coins** verdienen durch Workouts (+25), Quests, Truhen, Wochen-Challenges (+75) und Erfolge
+- **Belohnungs-Truhe** bei 3/3 Quests mit Zufalls-Belohnung (bis Jackpot 💎)
+- **Faire Streak**: Ein Tag zählt mit Workout *oder* 2 erledigten Quests – gesunde Ruhetage brechen die Streak nicht
+- **Streak-Schutz** 🛡️ im Shop kaufbar (max. 2) – rettet die Streak automatisch bei einem verpassten Tag (Duolingo-Prinzip)
+- **Belohnungs-Shop**: 6 freischaltbare App-Themes (Volt, Ocean, Inferno, Royal, Rosé, Gold) färben die komplette App um
+- **Wochen-Challenge** (Wochenziel erreichen) und **Saison-Abzeichen** pro Monat als Sammel-Kollektion 🗓️
 
 ### 🍎 Ernährung
 - Kalorien-Tagesbilanz mit Fortschrittsring

@@ -169,12 +169,13 @@ export function ToastHost() {
   }, [queue, pop])
 
   if (queue.length === 0) return null
+  const icons: Record<string, string> = { pr: '🏆', achievement: '🏅', quest: '🎯', coin: '🪙', info: '💡' }
   const visible = queue.slice(0, 2)
   return (
     <div className="toast-wrap">
       {visible.map((t) => (
         <div key={t.id} className={`toast ${t.kind}`}>
-          <span style={{ fontSize: 24 }}>{t.kind === 'pr' ? '🏆' : t.kind === 'achievement' ? '🏅' : 'ℹ️'}</span>
+          <span style={{ fontSize: 24 }}>{icons[t.kind] ?? '💡'}</span>
           <div>
             <div style={{ fontWeight: 700, fontSize: 14 }}>{t.title}</div>
             {t.subtitle && <div className="muted" style={{ fontSize: 12 }}>{t.subtitle}</div>}

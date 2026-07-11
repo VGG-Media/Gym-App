@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useStore, useStats } from '../store/store'
 import { quoteOfTheDay } from '../data/quotes'
 import { levelForXp } from '../data/achievements'
+import { QuestCard, CoinsPill, RewardsShopSheet } from '../components/Rewards'
 import {
   greeting, fmtCompact, todayKey, lastNDays, fmtDateShort, toDateKey,
   workoutVolume, fmtDuration, fmtNumber,
@@ -21,7 +22,9 @@ export default function Dashboard() {
   const setScreen = useStore((s) => s.setScreen)
   const startEmptyWorkout = useStore((s) => s.startEmptyWorkout)
   const xp = useStore((s) => s.xp)
+  const freezes = useStore((s) => s.freezes)
   const stats = useStats()
+  const [shopOpen, setShopOpen] = useState(false)
 
   const quote = useMemo(() => quoteOfTheDay(), [])
   const level = levelForXp(xp)
@@ -58,14 +61,16 @@ export default function Dashboard() {
           </div>
           <h1 style={{ marginTop: 2 }}>{greeting(profile.name)}</h1>
         </div>
-        <div className="hstack" style={{ gap: 8 }}>
+        <div className="hstack" style={{ gap: 7 }}>
+          <CoinsPill onClick={() => setShopOpen(true)} />
           <div
             className="badge badge-accent"
             style={{ padding: '8px 12px', fontSize: 13, gap: 5 }}
-            title="Aktuelle Streak"
+            title={freezes > 0 ? `Aktuelle Streak · ${freezes}× Streak-Schutz aktiv` : 'Aktuelle Streak'}
           >
             <IconFlame size={15} />
             {stats.streak}
+            {freezes > 0 && <span style={{ fontSize: 11 }}>·🛡️{freezes}</span>}
           </div>
           <button className="icon-btn" onClick={() => setScreen('more')} aria-label="Mehr & Einstellungen">
             <IconSettings size={19} />
@@ -87,6 +92,11 @@ export default function Dashboard() {
             — {quote.author}
           </p>
         )}
+      </div>
+
+      {/* Tages-Quests */}
+      <div style={{ marginTop: 12 }}>
+        <QuestCard />
       </div>
 
       {/* Wochenziel */}
@@ -237,6 +247,8 @@ export default function Dashboard() {
           </div>
         </>
       )}
+
+      <RewardsShopSheet open={shopOpen} onClose={() => setShopOpen(false)} />
 
       {/* Gewichts-Trend */}
       {weightSpark.length >= 2 && (

@@ -39,6 +39,15 @@ export default function More() {
       customPlans: state.customPlans,
       xp: state.xp,
       unlockedAchievements: state.unlockedAchievements,
+      coins: state.coins,
+      freezes: state.freezes,
+      freezeUsedDays: state.freezeUsedDays,
+      questDone: state.questDone,
+      chestOpened: state.chestOpened,
+      weeklyClaimed: state.weeklyClaimed,
+      monthlyBadges: state.monthlyBadges,
+      ownedThemes: state.ownedThemes,
+      activeTheme: state.activeTheme,
     }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -66,6 +75,15 @@ export default function More() {
           customPlans: data.customPlans ?? [],
           xp: data.xp ?? 0,
           unlockedAchievements: data.unlockedAchievements ?? {},
+          coins: data.coins ?? 0,
+          freezes: data.freezes ?? 0,
+          freezeUsedDays: data.freezeUsedDays ?? [],
+          questDone: data.questDone ?? {},
+          chestOpened: data.chestOpened ?? {},
+          weeklyClaimed: data.weeklyClaimed ?? [],
+          monthlyBadges: data.monthlyBadges ?? [],
+          ownedThemes: data.ownedThemes ?? ['volt'],
+          activeTheme: data.activeTheme ?? 'volt',
         })
         useStore.getState().pushToast({ kind: 'info', title: 'Backup importiert ✓' })
       } catch {

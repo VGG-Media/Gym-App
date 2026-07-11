@@ -67,6 +67,16 @@ export function fmtTime(ts: number): string {
   return new Date(ts).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })
 }
 
+/** Monatsschlüssel, z. B. "2026-07" */
+export function monthKey(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+export function fmtMonth(key: string): string {
+  const [y, m] = key.split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })
+}
+
 /** Montag als Wochenstart */
 export function weekStartKey(d = new Date()): string {
   const date = new Date(d)

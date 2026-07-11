@@ -18,11 +18,13 @@
   --text-2: #9fa3b1;
   --text-3: #62667a;
 
-  /* Akzent */
+  /* Akzent – Themes überschreiben nur --accent und --on-accent,
+     alle abgeleiteten Töne entstehen per color-mix */
   --accent: #c6ff3e;
-  --accent-soft: rgba(198, 255, 62, 0.12);
-  --accent-border: rgba(198, 255, 62, 0.3);
   --on-accent: #0c0e04;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-border: color-mix(in srgb, var(--accent) 30%, transparent);
+  --accent-glow: color-mix(in srgb, var(--accent) 22%, transparent);
 
   /* Status */
   --danger: #ff6b6b;
@@ -62,6 +64,29 @@
 
   --tabbar-h: 72px;
   --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ─── Freischaltbare Themes (Belohnungs-Shop) ────────────────────────────── */
+
+:root[data-theme='ocean'] {
+  --accent: #4fc3ff;
+  --on-accent: #03131c;
+}
+:root[data-theme='inferno'] {
+  --accent: #ff6b4a;
+  --on-accent: #1c0803;
+}
+:root[data-theme='royal'] {
+  --accent: #b78aff;
+  --on-accent: #140a22;
+}
+:root[data-theme='rose'] {
+  --accent: #ff7ac2;
+  --on-accent: #1e0512;
+}
+:root[data-theme='gold'] {
+  --accent: #ffd34d;
+  --on-accent: #1c1403;
 }
 
 /* ─── Reset ──────────────────────────────────────────────────────────────── */
@@ -134,7 +159,7 @@ input::-webkit-inner-spin-button {
     position: fixed;
     inset: 0;
     background:
-      radial-gradient(600px 400px at 15% 10%, rgba(198, 255, 62, 0.05), transparent 60%),
+      radial-gradient(600px 400px at 15% 10%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 60%),
       radial-gradient(700px 500px at 85% 90%, rgba(79, 168, 255, 0.05), transparent 60%);
     pointer-events: none;
   }
@@ -234,7 +259,7 @@ h3 {
   right: -60px;
   width: 180px;
   height: 180px;
-  background: radial-gradient(circle, rgba(198, 255, 62, 0.09), transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%);
   pointer-events: none;
 }
 
@@ -276,7 +301,7 @@ h3 {
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
-  box-shadow: 0 6px 24px rgba(198, 255, 62, 0.22);
+  box-shadow: 0 6px 24px var(--accent-glow);
 }
 .btn-primary:hover {
   filter: brightness(1.05);
@@ -430,7 +455,7 @@ h3 {
 .input:focus,
 .select:focus {
   border-color: var(--accent-border);
-  box-shadow: 0 0 0 3px rgba(198, 255, 62, 0.09);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 9%, transparent);
 }
 .input::placeholder {
   color: var(--text-3);
@@ -750,7 +775,7 @@ h3 {
 }
 .toast.pr {
   border-color: var(--accent-border);
-  background: linear-gradient(135deg, rgba(198, 255, 62, 0.14), var(--surface-2) 55%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), var(--surface-2) 55%);
 }
 .toast.achievement {
   border-color: rgba(255, 194, 75, 0.4);
@@ -823,8 +848,8 @@ h3 {
   border-color: var(--accent-border);
 }
 .set-done .set-input {
-  background: rgba(198, 255, 62, 0.07);
-  border-color: rgba(198, 255, 62, 0.2);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
   color: var(--accent);
 }
 
@@ -1013,6 +1038,154 @@ h3 {
   outline-offset: 1px;
 }
 
+/* ─── Belohnungssystem ───────────────────────────────────────────────────── */
+
+.coins-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, #ffd34d 12%, transparent);
+  border: 1px solid color-mix(in srgb, #ffd34d 30%, transparent);
+  color: #ffd34d;
+  white-space: nowrap;
+}
+.coins-pill .coin-ic {
+  font-size: 14px;
+}
+
+.quest-card {
+  border-color: var(--accent-border);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 5%, transparent), var(--surface) 55%);
+}
+
+.quest-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.quest-row .q-icon {
+  font-size: 19px;
+  width: 30px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.quest-row .q-title {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quest-row.done .q-title {
+  color: var(--text-2);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-3);
+}
+.quest-row .q-state {
+  flex-shrink: 0;
+  min-width: 52px;
+  display: flex;
+  justify-content: flex-end;
+}
+.quest-row .q-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chest-btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: 13px;
+  font-size: 14.5px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #ffffff));
+  color: var(--on-accent);
+  animation: chest-glow 1.8s ease infinite;
+  transition: transform 0.12s ease;
+}
+.chest-btn:active {
+  transform: scale(0.97);
+}
+@keyframes chest-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 24px 4px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+
+.chest-done {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+  padding: 4px 0;
+}
+.chest-done strong {
+  color: #ffd34d;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.theme-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 13px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.theme-tile.active {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.theme-tile .swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+.theme-tile .t-name {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.badge-month {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, #ffd34d 30%, transparent);
+  border-radius: var(--r-md);
+  padding: 13px 8px;
+  text-align: center;
+}
+.badge-month .m-icon {
+  font-size: 24px;
+}
+.badge-month .m-name {
+  font-size: 11px;
+  font-weight: 700;
+}
+
 /* ─── Wasser-Tracker ─────────────────────────────────────────────────────── */
 
 .water-buttons {
@@ -1045,7 +1218,7 @@ h3 {
   transform: translateX(-50%);
   width: 420px;
   height: 420px;
-  background: radial-gradient(circle, rgba(198, 255, 62, 0.13), transparent 65%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 13%, transparent), transparent 65%);
   pointer-events: none;
 }
 
@@ -1157,10 +1330,10 @@ h3 {
 @keyframes pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(198, 255, 62, 0.5);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 7px rgba(198, 255, 62, 0);
+    box-shadow: 0 0 0 7px transparent;
   }
 }
 

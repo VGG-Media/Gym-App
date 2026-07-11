@@ -38,6 +38,12 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   // ─── Lifestyle ──────────────────────────────────────────────────────────
   { id: 'hydrated-7', title: 'Wasserfall', description: 'Erreiche dein Wasserziel an 7 Tagen', icon: '💧', xp: 100, check: (s) => s.waterDaysHit >= 7 },
   { id: 'tracker', title: 'Daten-Fan', description: 'Trage 10× Körperdaten ein', icon: '📊', xp: 100, check: (s) => s.bodyEntries >= 10 },
+
+  // ─── Quests & Belohnungen ───────────────────────────────────────────────
+  { id: 'perfect-day', title: 'Perfekter Tag', description: 'Schließe alle 3 Tages-Quests ab', icon: '🌟', xp: 75, check: (s) => s.perfectDays >= 1 },
+  { id: 'perfect-7', title: 'Quest-Meister', description: '7 perfekte Quest-Tage', icon: '💫', xp: 200, check: (s) => s.perfectDays >= 7 },
+  { id: 'chest-10', title: 'Schatzjäger', description: 'Öffne 10 Belohnungs-Truhen', icon: '🎁', xp: 150, check: (s) => s.chestsOpened >= 10 },
+  { id: 'stylist', title: 'Stilbewusst', description: 'Schalte dein erstes Theme frei', icon: '🎨', xp: 100, check: (s) => s.themesOwned >= 1 },
 ]
 
 // ─── Level-System ─────────────────────────────────────────────────────────
