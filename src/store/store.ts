@@ -118,6 +118,13 @@ interface AppState {
   scanModel: string
   setScanModel: (m: string) => void
 
+  // App-Tour (Erklär-Funktion)
+  tourStep: number | null // null = Tour läuft nicht
+  tourSeen: boolean
+  startTour: () => void
+  setTourStep: (n: number) => void
+  endTour: () => void
+
   // Daten
   resetAll: () => void
 }
@@ -690,6 +697,12 @@ export const useStore = create<AppState>()(
       scanModel: 'claude-opus-4-8',
       setScanModel: (m) => set({ scanModel: m }),
 
+      tourStep: null,
+      tourSeen: false,
+      startTour: () => set({ tourStep: 0, screen: 'dashboard' }),
+      setTourStep: (n) => set({ tourStep: n }),
+      endTour: () => set({ tourStep: null, tourSeen: true }),
+
       resetAll: () =>
         set({
           profile: defaultProfile,
@@ -736,6 +749,7 @@ export const useStore = create<AppState>()(
         restTimer: st.restTimer,
         apiKey: st.apiKey,
         scanModel: st.scanModel,
+        tourSeen: st.tourSeen,
         coins: st.coins,
         freezes: st.freezes,
         freezeUsedDays: st.freezeUsedDays,

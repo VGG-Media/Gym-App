@@ -1186,6 +1186,68 @@ h3 {
   font-weight: 700;
 }
 
+/* ─── App-Tour (Erklär-Funktion) ─────────────────────────────────────────── */
+
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+}
+
+.tour-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 4, 8, 0.78);
+  animation: fade-in 0.25s ease both;
+}
+
+.tour-spotlight {
+  position: absolute;
+  border-radius: 16px;
+  /* Riesiger Schatten dunkelt alles außer dem Ausschnitt ab */
+  box-shadow:
+    0 0 0 9999px rgba(4, 4, 8, 0.78),
+    0 0 0 2px var(--accent),
+    0 0 24px color-mix(in srgb, var(--accent) 35%, transparent);
+  transition: top 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), left 0.35s cubic-bezier(0.2, 0.9, 0.3, 1),
+    width 0.35s cubic-bezier(0.2, 0.9, 0.3, 1), height 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+  pointer-events: none;
+}
+
+.tour-card {
+  position: absolute;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
+  animation: sheet-up 0.3s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.tour-dots {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  margin-top: 13px;
+}
+.tour-dots .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  transition: background 0.2s ease, width 0.2s ease;
+}
+.tour-dots .dot.active {
+  background: var(--accent);
+  width: 16px;
+  border-radius: 3px;
+}
+.tour-dots .dot.done {
+  background: color-mix(in srgb, var(--accent) 45%, var(--surface-3));
+}
+
 /* ─── KI-Foto-Scan ───────────────────────────────────────────────────────── */
 
 .scan-topbar-btn {

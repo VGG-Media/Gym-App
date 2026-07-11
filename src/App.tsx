@@ -14,6 +14,7 @@ import Progress from './screens/Progress'
 import Nutrition from './screens/Nutrition'
 import More from './screens/More'
 import Onboarding from './screens/Onboarding'
+import AppTour from './components/AppTour'
 
 const TABS: { id: Screen; label: string; icon: typeof IconHome }[] = [
   { id: 'dashboard', label: 'Home', icon: IconHome },
@@ -53,6 +54,17 @@ export default function App() {
 
   const mode = !onboarded ? 'onboarding' : hasSummary ? 'summary' : activeWorkoutId ? 'live' : 'tabs'
 
+  // Erklär-Tour beim ersten Besuch automatisch starten
+  const tourSeen = useStore((s) => s.tourSeen)
+  const tourStep = useStore((s) => s.tourStep)
+  const startTour = useStore((s) => s.startTour)
+  useEffect(() => {
+    if (mode === 'tabs' && !tourSeen && tourStep === null) {
+      const t = setTimeout(startTour, 700)
+      return () => clearTimeout(t)
+    }
+  }, [mode, tourSeen, tourStep, startTour])
+
   return (
     <div className="app-shell">
       {mode === 'onboarding' && <Onboarding />}
@@ -76,6 +88,7 @@ export default function App() {
                   className={screen === t.id ? 'active' : ''}
                   onClick={() => setScreen(t.id)}
                   aria-label={t.label}
+                  data-tour={`tab-${t.id}`}
                 >
                   <Icon size={22} strokeWidth={screen === t.id ? 2.4 : 2} />
                   {t.label}
@@ -83,6 +96,7 @@ export default function App() {
               )
             })}
           </nav>
+          <AppTour />
         </>
       )}
       {mode !== 'onboarding' && <ToastHost />}

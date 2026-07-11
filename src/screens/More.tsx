@@ -20,6 +20,7 @@ export default function More() {
   const soundOn = useStore((s) => s.soundOn)
   const setSoundOn = useStore((s) => s.setSoundOn)
   const resetAll = useStore((s) => s.resetAll)
+  const startTour = useStore((s) => s.startTour)
   const [tool, setTool] = useState<Tool>(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -151,6 +152,21 @@ export default function More() {
           </button>
         ))}
       </div>
+
+      {/* Hilfe */}
+      <div className="section-title">
+        <h2>Hilfe</h2>
+      </div>
+      <button className="list-row pressable" onClick={startTour}>
+        <div className="avatar-dot" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
+          <span style={{ fontSize: 18 }}>🧭</span>
+        </div>
+        <div className="grow">
+          <div className="title">App-Tour starten</div>
+          <div className="sub">Alle Funktionen Schritt für Schritt erklärt</div>
+        </div>
+        <IconChevronRight size={16} style={{ color: 'var(--text-3)' }} />
+      </button>
 
       {/* Einstellungen */}
       <div className="section-title">

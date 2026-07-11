@@ -64,7 +64,7 @@ export default function Dashboard() {
         <div className="hstack" style={{ gap: 7 }}>
           <CoinsPill onClick={() => setShopOpen(true)} />
           <div
-            className="badge badge-accent"
+            className="badge badge-accent tour-streak"
             style={{ padding: '8px 12px', fontSize: 13, gap: 5 }}
             title={freezes > 0 ? `Aktuelle Streak · ${freezes}× Streak-Schutz aktiv` : 'Aktuelle Streak'}
           >
@@ -127,7 +127,7 @@ export default function Dashboard() {
       </div>
 
       {/* Schnellstart */}
-      <button className="btn btn-primary btn-block" style={{ marginTop: 12 }} onClick={() => startEmptyWorkout()}>
+      <button className="btn btn-primary btn-block tour-start-workout" style={{ marginTop: 12 }} onClick={() => startEmptyWorkout()}>
         <IconPlus size={18} strokeWidth={2.6} />
         Workout starten
       </button>

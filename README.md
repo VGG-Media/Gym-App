@@ -58,6 +58,7 @@ Workout-Tracking, Trainingspläne, Ernährung, Fortschritt, Gamification und Too
 - **Stoppuhr** mit Rundenzeiten
 
 ### 🎁 Extras
+- **Interaktive App-Tour** 🧭: Spotlight-Erklärfunktion, die nach dem Onboarding automatisch alle Funktionen Schritt für Schritt direkt in der App zeigt (12 Schritte, jederzeit neu startbar unter Mehr → Hilfe)
 - **Täglicher Motivationsspruch** (90+ deutsche Zitate, deterministisch pro Tag)
 - Onboarding mit persönlichen Zielen und automatischer Kalorien-/Makro-Berechnung
 - Konfetti + Zusammenfassung nach jedem Workout
