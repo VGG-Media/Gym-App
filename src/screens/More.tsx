@@ -50,6 +50,9 @@ export default function More() {
       monthlyBadges: state.monthlyBadges,
       ownedThemes: state.ownedThemes,
       activeTheme: state.activeTheme,
+      favoriteRecipes: state.favoriteRecipes,
+      cookedRecipes: state.cookedRecipes,
+      shoppingList: state.shoppingList,
     }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -86,6 +89,9 @@ export default function More() {
           monthlyBadges: data.monthlyBadges ?? [],
           ownedThemes: data.ownedThemes ?? ['volt'],
           activeTheme: data.activeTheme ?? 'volt',
+          favoriteRecipes: data.favoriteRecipes ?? [],
+          cookedRecipes: data.cookedRecipes ?? [],
+          shoppingList: data.shoppingList ?? [],
         })
         useStore.getState().pushToast({ kind: 'info', title: 'Backup importiert ✓' })
       } catch {

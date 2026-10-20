@@ -252,3 +252,11 @@ export const IconStopwatch = (p: IconProps) => (
     <path d="M12 10.5V14l2.5 1.5M10 2h4M17.5 7.5l1.5-1.5" />
   </svg>
 )
+
+export const IconCart = (p: IconProps) => (
+  <svg {...base(p)}>
+    <circle cx="9" cy="20" r="1.4" />
+    <circle cx="18" cy="20" r="1.4" />
+    <path d="M2.5 3h2.6l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.1L21 7H6" />
+  </svg>
+)

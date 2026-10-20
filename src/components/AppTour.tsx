@@ -84,7 +84,7 @@ const STEPS: TourStep[] = [
     selector: '[data-tour="tab-progress"]',
     emoji: '📈',
     title: 'Dein Fortschritt',
-    text: 'Statistiken, Gewichtsverlauf, Körpermaße, Level, 30 Erfolge und monatliche Saison-Abzeichen – hier siehst du schwarz auf weiß, wie stark du wirst.',
+    text: 'Statistiken, Gewichtsverlauf, Körpermaße, Level, 32 Erfolge und monatliche Saison-Abzeichen – hier siehst du schwarz auf weiß, wie stark du wirst.',
   },
   {
     screen: 'nutrition',
@@ -92,6 +92,13 @@ const STEPS: TourStep[] = [
     emoji: '📸',
     title: 'Essen per Foto tracken',
     text: 'Das Highlight im Ernährungs-Tab: Fotografiere dein Essen – die KI erkennt es und trägt Kalorien & Makros automatisch ein. Klassische Suche gibt es natürlich auch.',
+  },
+  {
+    screen: 'nutrition',
+    selector: '.tour-recipes-switch',
+    emoji: '👨‍🍳',
+    title: 'Rezepte & Snack-Ideen',
+    text: 'Hier wechselst du zu über 50 erprobten Rezepten und Snack-Ideen – Frühstück, Abendessen und Snacks, vom 3-Minuten-Snack bis zum Wochenend-Projekt. Die App zeigt dir, was zu deinem Ziel und deinen restlichen Kalorien passt, und trägt Gekochtes mit einem Tipp ein.',
   },
   {
     screen: 'nutrition',

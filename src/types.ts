@@ -145,6 +145,64 @@ export interface FoodEntry {
   fat: number
 }
 
+// ─── Rezepte ────────────────────────────────────────────────────────────────
+
+export type RecipeCategory = 'breakfast' | 'dinner' | 'snack'
+export type RecipeEffort = 1 | 2 | 3 // einfach · mittel · aufwendiger
+export type RecipeTag = 'veggie' | 'vegan' | 'mealprep' | 'nocook' | 'sweet' | 'lowcarb' | 'trend'
+
+/** Zutat: Nährwerte über `food` (ID aus FOODS) × `g` Gramm.
+ *  `qty`/`unit` sind nur die Anzeige (z. B. „2 Eier“); ohne `g` = Gewürz/Kleinkram ohne Nährwerte. */
+export interface RecipeIngredient {
+  label: string
+  food?: string
+  g?: number
+  qty?: number
+  unit?: string
+}
+
+export interface Recipe {
+  id: string
+  title: string
+  emoji: string
+  category: RecipeCategory
+  effort: RecipeEffort
+  minutes: number // aktive + passive Zeit (ohne Ziehen/Kühlen über Nacht)
+  waitNote?: string // z. B. „+ über Nacht im Kühlschrank“
+  servings: number
+  tags: RecipeTag[]
+  source: string // Herkunft/Inspiration, z. B. „TikTok-Trend“
+  intro: string
+  ingredients: RecipeIngredient[]
+  steps: string[]
+  tip?: string
+}
+
+export type SnackMood = 'sweet' | 'savory' | 'onthego' | 'late' | 'training'
+
+export interface QuickSnack {
+  id: string
+  name: string
+  emoji: string
+  moods: SnackMood[]
+  ingredients: RecipeIngredient[]
+  note: string
+}
+
+export interface ShoppingItem {
+  id: string
+  label: string
+  qty?: number
+  unit?: string
+  done: boolean
+  recipes: string[] // Rezepttitel, aus denen der Eintrag stammt
+}
+
+export interface CookedRecipe {
+  recipeId: string
+  date: string // YYYY-MM-DD
+}
+
 // ─── Gamification ───────────────────────────────────────────────────────────
 
 export interface AchievementDef {
@@ -173,6 +231,8 @@ export interface AchievementStats {
   perfectDays: number
   chestsOpened: number
   themesOwned: number
+  recipesCooked: number
+  distinctRecipes: number
 }
 
 // ─── Profil & Einstellungen ─────────────────────────────────────────────────

@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import type {
   Workout, WorkoutExercise, WorkoutSet, Exercise, Plan, BodyEntry,
   PersonalRecord, FoodEntry, Profile, Screen, AchievementStats,
+  ShoppingItem, CookedRecipe,
 } from '../types'
 import { EXERCISES } from '../data/exercises'
 import { ACHIEVEMENTS } from '../data/achievements'
@@ -76,6 +77,22 @@ interface AppState {
   deleteFoodEntry: (id: string) => void
   waterLogs: Record<string, number>
   addWater: (ml: number) => void
+
+  // Rezepte
+  nutritionView: 'diary' | 'recipes'
+  setNutritionView: (v: 'diary' | 'recipes') => void
+  recipeFocus: string | null // Rezept, das beim Öffnen des Rezepte-Bereichs angezeigt wird
+  openRecipe: (id: string) => void
+  clearRecipeFocus: () => void
+  favoriteRecipes: string[]
+  toggleFavoriteRecipe: (id: string) => void
+  cookedRecipes: CookedRecipe[]
+  logRecipe: (entry: Omit<FoodEntry, 'id'>, recipeId: string) => void
+  shoppingList: ShoppingItem[]
+  addToShoppingList: (items: { label: string; qty?: number; unit?: string }[], recipeTitle: string) => void
+  toggleShoppingItem: (id: string) => void
+  removeDoneShopping: () => void
+  clearShoppingList: () => void
 
   // Eigene Übungen & Pläne
   customExercises: Exercise[]
@@ -161,7 +178,8 @@ function lastSetsFor(workouts: Workout[], exerciseId: string): WorkoutSet[] | nu
 
 type RewardInputs = Pick<
   AppState,
-  'workouts' | 'prs' | 'waterLogs' | 'bodyEntries' | 'profile' | 'questDone' | 'chestOpened' | 'ownedThemes' | 'freezeUsedDays'
+  | 'workouts' | 'prs' | 'waterLogs' | 'bodyEntries' | 'profile' | 'questDone' | 'chestOpened' | 'ownedThemes'
+  | 'freezeUsedDays' | 'cookedRecipes'
 >
 
 /** Aktive Tage = Workout ODER ≥2 erledigte Tages-Quests ODER Streak-Schutz.
@@ -176,7 +194,7 @@ function activityDaySet(s: Pick<RewardInputs, 'workouts' | 'questDone' | 'freeze
 }
 
 function computeAchievementStats(state: RewardInputs): AchievementStats {
-  const { workouts, prs, waterLogs, bodyEntries, profile, questDone, chestOpened, ownedThemes } = state
+  const { workouts, prs, waterLogs, bodyEntries, profile, questDone, chestOpened, ownedThemes, cookedRecipes } = state
   const days = activityDaySet(state)
   const weekStart = weekStartKey()
   let totalVolume = 0
@@ -214,6 +232,8 @@ function computeAchievementStats(state: RewardInputs): AchievementStats {
     perfectDays: Object.values(questDone).filter((ids) => ids.length >= 3).length,
     chestsOpened: Object.keys(chestOpened).length,
     themesOwned: ownedThemes.filter((t) => t !== 'volt').length,
+    recipesCooked: cookedRecipes.length,
+    distinctRecipes: new Set(cookedRecipes.map((c) => c.recipeId)).size,
   }
 }
 
@@ -432,6 +452,7 @@ export const useStore = create<AppState>()(
         const stats = computeAchievementStats({
           workouts, prs: newPrs, waterLogs: st.waterLogs, bodyEntries: st.bodyEntries, profile: st.profile,
           questDone: st.questDone, chestOpened: st.chestOpened, ownedThemes: st.ownedThemes, freezeUsedDays: st.freezeUsedDays,
+          cookedRecipes: st.cookedRecipes,
         })
         const newAchievements: string[] = []
         const unlocked = { ...st.unlockedAchievements }
@@ -520,6 +541,52 @@ export const useStore = create<AppState>()(
         })
         get().syncRewards()
       },
+
+      nutritionView: 'diary',
+      setNutritionView: (v) => set({ nutritionView: v }),
+      recipeFocus: null,
+      openRecipe: (id) => set({ screen: 'nutrition', nutritionView: 'recipes', recipeFocus: id }),
+      clearRecipeFocus: () => set({ recipeFocus: null }),
+
+      favoriteRecipes: [],
+      toggleFavoriteRecipe: (id) =>
+        set((st) => ({
+          favoriteRecipes: st.favoriteRecipes.includes(id)
+            ? st.favoriteRecipes.filter((x) => x !== id)
+            : [...st.favoriteRecipes, id],
+        })),
+
+      cookedRecipes: [],
+      logRecipe: (entry, recipeId) => {
+        set((st) => ({
+          foodEntries: [...st.foodEntries, { ...entry, id: uid() }],
+          cookedRecipes: [...st.cookedRecipes, { recipeId, date: entry.date }],
+        }))
+        get().syncRewards()
+      },
+
+      shoppingList: [],
+      addToShoppingList: (items, recipeTitle) =>
+        set((st) => {
+          const list = st.shoppingList.map((x) => ({ ...x }))
+          for (const it of items) {
+            // Gleiche Zutat + Einheit (noch nicht abgehakt) → Menge zusammenfassen
+            const same = list.find(
+              (x) => !x.done && x.label.toLowerCase() === it.label.toLowerCase() && (x.unit ?? '') === (it.unit ?? ''),
+            )
+            if (same) {
+              if (same.qty !== undefined && it.qty !== undefined) same.qty = Math.round((same.qty + it.qty) * 100) / 100
+              if (!same.recipes.includes(recipeTitle)) same.recipes = [...same.recipes, recipeTitle]
+            } else {
+              list.push({ id: uid(), label: it.label, qty: it.qty, unit: it.unit, done: false, recipes: [recipeTitle] })
+            }
+          }
+          return { shoppingList: list }
+        }),
+      toggleShoppingItem: (id) =>
+        set((st) => ({ shoppingList: st.shoppingList.map((x) => (x.id === id ? { ...x, done: !x.done } : x)) })),
+      removeDoneShopping: () => set((st) => ({ shoppingList: st.shoppingList.filter((x) => !x.done) })),
+      clearShoppingList: () => set({ shoppingList: [] }),
 
       customExercises: [],
       addCustomExercise: (e) =>
@@ -631,7 +698,7 @@ export const useStore = create<AppState>()(
         // 5) Achievements zentral prüfen
         const stats = computeAchievementStats({
           ...snapshot, prs: st.prs, questDone,
-          chestOpened: st.chestOpened, ownedThemes: st.ownedThemes, freezeUsedDays,
+          chestOpened: st.chestOpened, ownedThemes: st.ownedThemes, freezeUsedDays, cookedRecipes: st.cookedRecipes,
         })
         const unlocked = { ...st.unlockedAchievements }
         let anyAchievement = false
@@ -699,7 +766,7 @@ export const useStore = create<AppState>()(
 
       tourStep: null,
       tourSeen: false,
-      startTour: () => set({ tourStep: 0, screen: 'dashboard' }),
+      startTour: () => set({ tourStep: 0, screen: 'dashboard', nutritionView: 'diary' }),
       setTourStep: (n) => set({ tourStep: n }),
       endTour: () => set({ tourStep: null, tourSeen: true }),
 
@@ -729,6 +796,11 @@ export const useStore = create<AppState>()(
           monthlyBadges: [],
           ownedThemes: ['volt'],
           activeTheme: 'volt',
+          favoriteRecipes: [],
+          cookedRecipes: [],
+          shoppingList: [],
+          nutritionView: 'diary',
+          recipeFocus: null,
         }),
     }),
     {
@@ -759,6 +831,9 @@ export const useStore = create<AppState>()(
         monthlyBadges: st.monthlyBadges,
         ownedThemes: st.ownedThemes,
         activeTheme: st.activeTheme,
+        favoriteRecipes: st.favoriteRecipes,
+        cookedRecipes: st.cookedRecipes,
+        shoppingList: st.shoppingList,
       }),
     },
   ),

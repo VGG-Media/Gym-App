@@ -30,7 +30,7 @@ Workout-Tracking, Trainingspläne, Ernährung, Fortschritt, Gamification und Too
 - Statistiken: Workouts, Trainingszeit, Gesamtvolumen, Sätze
 - **Wochenvolumen-Chart** (8 Wochen) und Rekordliste
 - **Körperdaten-Tracking**: Gewicht, Körperfett, Umfänge (Brust, Taille, Hüfte, Bizeps, Oberschenkel) mit Verlaufs-Chart und BMI
-- **Gamification**: XP, 10 Level (Rookie → Eisen-Legende), 30 Achievements, Streak-System 🔥
+- **Gamification**: XP, 10 Level (Rookie → Eisen-Legende), 32 Achievements, Streak-System 🔥
 
 ### 🎁 Belohnungssystem (Retention-Loop)
 - **3 Tages-Quests** täglich neu (1× Training + 2× Lifestyle) – automatisch getrackt, je +10 🪙
@@ -44,10 +44,23 @@ Workout-Tracking, Trainingspläne, Ernährung, Fortschritt, Gamification und Too
 ### 🍎 Ernährung
 - Kalorien-Tagesbilanz mit Fortschrittsring
 - **Makro-Tracking** (Protein/Kohlenhydrate/Fett) mit Donut-Chart und Zielen
-- **80+ Lebensmittel-Datenbank** (deutsche Lebensmittel inkl. Döner 🌯) + eigene Einträge
+- **100+ Lebensmittel-Datenbank** (deutsche Lebensmittel inkl. Döner 🌯) + eigene Einträge
 - **📸 KI-Foto-Erkennung**: Essen fotografieren → Claude Vision erkennt die Lebensmittel, schätzt Portionen und trägt Kalorien + Makros automatisch ein. Ergebnisse vor dem Übernehmen editierbar (Mengen skalieren die Nährwerte mit). BYOK: eigener Claude API-Schlüssel, bleibt lokal auf dem Gerät (Modell wählbar: Opus 4.8 / Sonnet 5 / Haiku 4.5)
 - 4 Mahlzeiten-Kategorien, Tagesnavigation
 - **Wasser-Tracker** mit Tagesziel
+
+### 👨‍🍳 Rezepte & Snacks
+- **36 erprobte Rezepte** – 14× Frühstück, 16× Abendessen, 6× Snacks – von „3 Minuten“ bis „Wochenend-Projekt“ (Aufwand: Einfach / Mittel / Aufwendiger)
+- Mix aus Fitness-Klassikern und **viralen Social-Media-Trends** (Hüttenkäse-Pancakes, Baked Oats, Cottage-Cheese-Flatbread, Smash Burger Tacos, Gurkensalat, Protein Cookie Dough …)
+- **Persönlich**: „Für dich“-Empfehlungen nach Ziel (Muskelaufbau, Kraft, Abnehmen, Fit bleiben), Tageszeit und restlichem Kalorienbudget; „🎯 Dein Ziel“-Markierung und Warnung, wenn ein Rezept das Restbudget sprengt
+- **Nährwerte automatisch berechnet** aus der Lebensmittel-Datenbank (pro Portion), Portionen-Rechner skaliert alle Zutaten
+- **Koch-Modus**: Schritte zum Abhaken, Profi-Tipps, Favoriten ❤️
+- **Mit einem Tipp eintragen** – Mahlzeit + Portionen wählen, landet im Ernährungstagebuch
+- **Einkaufsliste** 🛒: Zutaten aus Rezepten übernehmen, gleiche Zutaten werden zusammengerechnet, abhaken
+- **Hunger zwischendurch?** Snack-Finder nach Lust (Süßhunger, Herzhaft, Unterwegs, Spät abends, Rund ums Training) mit 17 Snack-Ideen zum Direkt-Eintragen
+- **10 Tipps gegen Heißhunger** (u. a. nach Empfehlungen des BZfE)
+- **Rezept-Tipp des Tages** auf dem Home-Screen, passend zur Tageszeit
+- 2 neue Erfolge: „Ab an den Herd“ und „Küchenchef“
 
 ### 🧰 Tools
 - **BMI-Rechner** mit Einordnung
@@ -58,7 +71,7 @@ Workout-Tracking, Trainingspläne, Ernährung, Fortschritt, Gamification und Too
 - **Stoppuhr** mit Rundenzeiten
 
 ### 🎁 Extras
-- **Interaktive App-Tour** 🧭: Spotlight-Erklärfunktion, die nach dem Onboarding automatisch alle Funktionen Schritt für Schritt direkt in der App zeigt (12 Schritte, jederzeit neu startbar unter Mehr → Hilfe)
+- **Interaktive App-Tour** 🧭: Spotlight-Erklärfunktion, die nach dem Onboarding automatisch alle Funktionen Schritt für Schritt direkt in der App zeigt (13 Schritte, jederzeit neu startbar unter Mehr → Hilfe)
 - **Täglicher Motivationsspruch** (90+ deutsche Zitate, deterministisch pro Tag)
 - Onboarding mit persönlichen Zielen und automatischer Kalorien-/Makro-Berechnung
 - Konfetti + Zusammenfassung nach jedem Workout
@@ -90,11 +103,12 @@ npm run preview   # Produktions-Build lokal testen
 src/
 ├── App.tsx              # Shell, Tab-Navigation, Modus-Umschaltung
 ├── types.ts             # Zentrale Typdefinitionen
-├── data/                # Übungen, Pläne, Zitate, Achievements, Lebensmittel
+├── data/                # Übungen, Pläne, Zitate, Achievements, Lebensmittel, Rezepte
 ├── store/store.ts       # Persistenter Zustand-Store (Workouts, PRs, XP, …)
 ├── utils/calc.ts        # Formeln (1RM, BMI, TDEE, Streaks) & Formatierung
+├── utils/recipes.ts     # Rezept-Nährwerte, Ziel-Abgleich, Rezept des Tages
 ├── components/          # UI-Bausteine, Icons, Charts, Übungs-Picker
 ├── screens/             # Dashboard, Training, Live-Workout, Übungen,
-│                        # Fortschritt, Ernährung, Mehr/Tools, Onboarding
+│                        # Fortschritt, Ernährung, Rezepte, Mehr/Tools, Onboarding
 └── styles/global.css    # Design-System (Dark Premium)
 ```

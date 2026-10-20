@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { useStore, useStats } from '../store/store'
 import { quoteOfTheDay } from '../data/quotes'
 import { levelForXp } from '../data/achievements'
+import { recipeOfTheDay, recipeNutrition, categoryByTime } from '../utils/recipes'
+import { EFFORT_LABELS } from '../data/recipes'
 import { QuestCard, CoinsPill, RewardsShopSheet } from '../components/Rewards'
 import {
   greeting, fmtCompact, todayKey, lastNDays, fmtDateShort, toDateKey,
@@ -23,12 +25,16 @@ export default function Dashboard() {
   const startEmptyWorkout = useStore((s) => s.startEmptyWorkout)
   const xp = useStore((s) => s.xp)
   const freezes = useStore((s) => s.freezes)
+  const openRecipe = useStore((s) => s.openRecipe)
   const stats = useStats()
   const [shopOpen, setShopOpen] = useState(false)
 
   const quote = useMemo(() => quoteOfTheDay(), [])
   const level = levelForXp(xp)
   const waterToday = waterLogs[todayKey()] ?? 0
+  const tipCategory = categoryByTime()
+  const recipeTip = recipeOfTheDay(todayKey(), profile.goal, tipCategory)
+  const recipeTipN = recipeNutrition(recipeTip)
 
   // Aktivität der letzten 7 Tage (Volumen pro Tag)
   const weekData = useMemo(() => {
@@ -130,6 +136,22 @@ export default function Dashboard() {
       <button className="btn btn-primary btn-block tour-start-workout" style={{ marginTop: 12 }} onClick={() => startEmptyWorkout()}>
         <IconPlus size={18} strokeWidth={2.6} />
         Workout starten
+      </button>
+
+      {/* Rezept-Tipp passend zu Tageszeit & Ziel */}
+      <button className="card pressable recipe-tip" onClick={() => openRecipe(recipeTip.id)}>
+        <div className="recipe-emoji">{recipeTip.emoji}</div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="eyebrow" style={{ color: 'var(--accent)' }}>
+            Rezept-Tipp · {tipCategory === 'breakfast' ? 'Frühstück' : tipCategory === 'dinner' ? 'Abendessen' : 'Snack'}
+          </div>
+          <div style={{ fontWeight: 700, fontSize: 15, marginTop: 2 }}>{recipeTip.title}</div>
+          <div className="tiny" style={{ marginTop: 2 }}>
+            {recipeTip.minutes} Min · {EFFORT_LABELS[recipeTip.effort]} · {fmtNumber(recipeTipN.kcal)} kcal ·{' '}
+            {fmtNumber(recipeTipN.protein)} g Protein
+          </div>
+        </div>
+        <IconChevronRight size={16} style={{ color: 'var(--text-3)', flexShrink: 0 }} />
       </button>
 
       {/* Statistiken */}

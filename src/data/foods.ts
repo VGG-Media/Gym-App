@@ -23,6 +23,20 @@ export const FOODS: FoodItem[] = [
   { id: 'chickpeas', name: 'Kichererbsen (gekocht)', kcal: 164, protein: 9, carbs: 27, fat: 2.6 },
   { id: 'mozzarella-light', name: 'Mozzarella light', kcal: 163, protein: 19, carbs: 1, fat: 9 },
   { id: 'harzer', name: 'Harzer Käse', kcal: 113, protein: 27, carbs: 0, fat: 0.5 },
+  { id: 'ground-beef-lean', name: 'Rinderhack (5 % Fett)', kcal: 128, protein: 21, carbs: 0, fat: 5 },
+  { id: 'white-fish', name: 'Seelachs / Kabeljau', kcal: 80, protein: 18, carbs: 0, fat: 0.8 },
+  { id: 'smoked-salmon', name: 'Räucherlachs', kcal: 180, protein: 22, carbs: 0, fat: 10 },
+  { id: 'turkey-ham', name: 'Putenbrust-Aufschnitt', kcal: 105, protein: 21, carbs: 1, fat: 2 },
+  { id: 'red-lentils-raw', name: 'Rote Linsen (roh)', kcal: 340, protein: 24, carbs: 50, fat: 1.5 },
+  { id: 'kidney-beans', name: 'Kidneybohnen (Dose, abgetropft)', kcal: 105, protein: 8, carbs: 14, fat: 0.5 },
+  { id: 'edamame', name: 'Edamame', kcal: 121, protein: 12, carbs: 9, fat: 5 },
+  { id: 'feta', name: 'Feta', kcal: 264, protein: 14, carbs: 4, fat: 21 },
+  { id: 'parmesan', name: 'Parmesan', kcal: 392, protein: 33, carbs: 0, fat: 28 },
+  { id: 'cheese-light', name: 'Reibekäse light', kcal: 270, protein: 30, carbs: 0, fat: 16 },
+  { id: 'cream-cheese-light', name: 'Frischkäse light', kcal: 140, protein: 8, carbs: 4, fat: 10 },
+  { id: 'protein-pudding', name: 'Proteinpudding', kcal: 80, protein: 10, carbs: 6, fat: 1.4, unit: '1 Becher ≈ 200 g' },
+  { id: 'beef-jerky', name: 'Beef Jerky', kcal: 255, protein: 40, carbs: 11, fat: 5 },
+  { id: 'hummus', name: 'Hummus', kcal: 250, protein: 7, carbs: 14, fat: 18 },
 
   // Kohlenhydratquellen
   { id: 'rice', name: 'Reis (gekocht)', kcal: 130, protein: 2.7, carbs: 28, fat: 0.3 },
@@ -36,6 +50,9 @@ export const FOODS: FoodItem[] = [
   { id: 'bread-roll', name: 'Brötchen (Weizen)', kcal: 276, protein: 9, carbs: 55, fat: 2, unit: '1 Stück ≈ 60 g' },
   { id: 'quinoa', name: 'Quinoa (gekocht)', kcal: 120, protein: 4.4, carbs: 21, fat: 1.9 },
   { id: 'couscous', name: 'Couscous (gekocht)', kcal: 112, protein: 3.8, carbs: 23, fat: 0.2 },
+  { id: 'gnocchi', name: 'Gnocchi (Kühlregal)', kcal: 155, protein: 3.5, carbs: 33, fat: 0.5 },
+  { id: 'tortilla', name: 'Weizen-Tortilla (Wrap)', kcal: 300, protein: 8.5, carbs: 50, fat: 7, unit: '1 Wrap ≈ 60 g' },
+  { id: 'mango', name: 'Mango', kcal: 60, protein: 0.8, carbs: 15, fat: 0.4 },
   { id: 'rice-cakes', name: 'Reiswaffeln', kcal: 388, protein: 8, carbs: 82, fat: 3, unit: '1 Stück ≈ 8 g' },
   { id: 'banana', name: 'Banane', kcal: 89, protein: 1.1, carbs: 23, fat: 0.3, unit: '1 Stück ≈ 120 g' },
   { id: 'apple', name: 'Apfel', kcal: 52, protein: 0.3, carbs: 14, fat: 0.2, unit: '1 Stück ≈ 180 g' },
@@ -56,6 +73,8 @@ export const FOODS: FoodItem[] = [
   { id: 'chia', name: 'Chiasamen', kcal: 486, protein: 17, carbs: 42, fat: 31 },
   { id: 'flaxseed', name: 'Leinsamen', kcal: 534, protein: 18, carbs: 29, fat: 42 },
   { id: 'dark-chocolate', name: 'Zartbitterschokolade (85%)', kcal: 584, protein: 9, carbs: 22, fat: 46 },
+  { id: 'coconut-milk-light', name: 'Kokosmilch light', kcal: 75, protein: 0.8, carbs: 2, fat: 7 },
+  { id: 'cocoa', name: 'Backkakao (stark entölt)', kcal: 360, protein: 20, carbs: 11, fat: 11 },
 
   // Gemüse
   { id: 'broccoli', name: 'Brokkoli', kcal: 34, protein: 2.8, carbs: 7, fat: 0.4 },
@@ -68,6 +87,11 @@ export const FOODS: FoodItem[] = [
   { id: 'green-beans', name: 'Grüne Bohnen', kcal: 31, protein: 1.8, carbs: 7, fat: 0.1 },
   { id: 'mushrooms', name: 'Champignons', kcal: 22, protein: 3.1, carbs: 3.3, fat: 0.3 },
   { id: 'salad', name: 'Blattsalat', kcal: 15, protein: 1.4, carbs: 2.9, fat: 0.2 },
+  { id: 'onion', name: 'Zwiebel', kcal: 40, protein: 1.1, carbs: 9, fat: 0.1 },
+  { id: 'passata', name: 'Passierte Tomaten', kcal: 32, protein: 1.4, carbs: 5.5, fat: 0.2 },
+  { id: 'tomato-paste', name: 'Tomatenmark', kcal: 82, protein: 4.3, carbs: 13, fat: 0.5 },
+  { id: 'corn', name: 'Mais (Dose)', kcal: 80, protein: 2.9, carbs: 15, fat: 1.2 },
+  { id: 'soy-sauce', name: 'Sojasoße', kcal: 60, protein: 8, carbs: 6, fat: 0.1 },
 
   // Milch & Getränke
   { id: 'milk-15', name: 'Milch (1,5%)', kcal: 47, protein: 3.4, carbs: 4.9, fat: 1.5 },

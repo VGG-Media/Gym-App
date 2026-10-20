@@ -38,6 +38,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   // ─── Lifestyle ──────────────────────────────────────────────────────────
   { id: 'hydrated-7', title: 'Wasserfall', description: 'Erreiche dein Wasserziel an 7 Tagen', icon: '💧', xp: 100, check: (s) => s.waterDaysHit >= 7 },
   { id: 'tracker', title: 'Daten-Fan', description: 'Trage 10× Körperdaten ein', icon: '📊', xp: 100, check: (s) => s.bodyEntries >= 10 },
+  { id: 'first-recipe', title: 'Ab an den Herd', description: 'Koche dein erstes Rezept aus der App', icon: '👨‍🍳', xp: 50, check: (s) => s.recipesCooked >= 1 },
+  { id: 'recipes-10', title: 'Küchenchef', description: 'Koche 10 verschiedene Rezepte', icon: '🍳', xp: 200, check: (s) => s.distinctRecipes >= 10 },
 
   // ─── Quests & Belohnungen ───────────────────────────────────────────────
   { id: 'perfect-day', title: 'Perfekter Tag', description: 'Schließe alle 3 Tages-Quests ab', icon: '🌟', xp: 75, check: (s) => s.perfectDays >= 1 },

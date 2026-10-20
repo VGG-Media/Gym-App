@@ -3,11 +3,12 @@ import { useStore } from '../store/store'
 import { FOODS } from '../data/foods'
 import type { MealType, FoodItem } from '../types'
 import { fmtNumber, todayKey, addDays, fmtDateShort } from '../utils/calc'
-import { Sheet, ProgressRing } from '../components/ui'
+import { Sheet, ProgressRing, Segmented } from '../components/ui'
 import { DonutChart } from '../components/charts'
 import FoodScan from '../components/FoodScan'
+import Recipes, { ShoppingListSheet } from './Recipes'
 import {
-  IconPlus, IconSearch, IconTrash, IconDrop, IconChevronLeft, IconChevronRight, IconCamera,
+  IconPlus, IconSearch, IconTrash, IconDrop, IconChevronLeft, IconChevronRight, IconCamera, IconCart,
 } from '../components/icons'
 
 /** Passende Mahlzeit zur aktuellen Uhrzeit (für den Schnell-Scan) */
@@ -35,6 +36,10 @@ export default function Nutrition() {
   const deleteFoodEntry = useStore((s) => s.deleteFoodEntry)
   const waterLogs = useStore((s) => s.waterLogs)
   const addWater = useStore((s) => s.addWater)
+  const view = useStore((s) => s.nutritionView)
+  const setView = useStore((s) => s.setNutritionView)
+  const shoppingCount = useStore((s) => s.shoppingList.filter((x) => !x.done).length)
+  const [shoppingOpen, setShoppingOpen] = useState(false)
   const [date, setDate] = useState(todayKey())
   const [addMeal, setAddMeal] = useState<MealType | null>(null)
   const [startInScan, setStartInScan] = useState(false)
@@ -62,152 +67,178 @@ export default function Nutrition() {
     <div className="screen">
       <div className="topbar">
         <h1>Ernährung</h1>
-        <div className="hstack" style={{ gap: 6 }}>
-          <button
-            className="icon-btn scan-topbar-btn"
-            onClick={() => {
-              setStartInScan(true)
-              setAddMeal(mealByTime())
-            }}
-            aria-label="Essen mit KI scannen"
-            title="Essen fotografieren & automatisch tracken"
-          >
-            <IconCamera size={18} />
+        {view === 'recipes' ? (
+          <button className="icon-btn cart-btn" onClick={() => setShoppingOpen(true)} aria-label="Einkaufsliste öffnen">
+            <IconCart size={18} />
+            {shoppingCount > 0 && <span className="cart-count">{shoppingCount}</span>}
           </button>
-          <button className="icon-btn" onClick={() => setDate(addDays(date, -1))} aria-label="Vorheriger Tag">
-            <IconChevronLeft size={17} />
-          </button>
-          <span style={{ fontWeight: 700, fontSize: 13.5, minWidth: 64, textAlign: 'center' }}>
-            {isToday ? 'Heute' : fmtDateShort(date)}
-          </span>
-          <button
-            className="icon-btn"
-            onClick={() => setDate(addDays(date, 1))}
-            disabled={isToday}
-            style={{ opacity: isToday ? 0.35 : 1 }}
-            aria-label="Nächster Tag"
-          >
-            <IconChevronRight size={17} />
-          </button>
-        </div>
-      </div>
-
-      {/* Kalorien-Übersicht */}
-      <div className="card-hero">
-        <div className="card-row" style={{ gap: 18 }}>
-          <ProgressRing
-            size={116}
-            stroke={11}
-            progress={profile.calorieTarget > 0 ? totals.kcal / profile.calorieTarget : 0}
-            color={kcalLeft < 0 ? 'var(--warn)' : 'var(--accent)'}
-          >
-            <span style={{ fontSize: 22, fontWeight: 800 }}>{fmtNumber(totals.kcal)}</span>
-            <span className="tiny">von {fmtNumber(profile.calorieTarget)} kcal</span>
-          </ProgressRing>
-          <div style={{ flex: 1 }}>
-            <div className="eyebrow" style={{ color: 'var(--accent)' }}>Tagesbilanz</div>
-            <div style={{ fontSize: 24, fontWeight: 800, marginTop: 3 }}>
-              {kcalLeft >= 0 ? `${fmtNumber(kcalLeft)} kcal` : `+${fmtNumber(-kcalLeft)} kcal`}
-            </div>
-            <p className="muted" style={{ fontSize: 12.5 }}>
-              {kcalLeft >= 0 ? 'noch übrig' : 'über deinem Ziel'}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Makros */}
-      <div className="card" style={{ marginTop: 12 }}>
-        <h3 style={{ marginBottom: 12 }}>Makronährstoffe</h3>
-        <DonutChart
-          size={130}
-          thickness={15}
-          segments={[
-            { label: 'Protein', value: Math.round(totals.protein), color: MACRO_COLORS.protein },
-            { label: 'Kohlenhydrate', value: Math.round(totals.carbs), color: MACRO_COLORS.carbs },
-            { label: 'Fett', value: Math.round(totals.fat), color: MACRO_COLORS.fat },
-          ]}
-          center={
-            <>
-              <span style={{ fontSize: 17, fontWeight: 800 }}>{fmtNumber(totals.protein)} g</span>
-              <span className="tiny">Protein</span>
-            </>
-          }
-          legendFmt={(s) => {
-            const target =
-              s.label === 'Protein' ? profile.proteinTarget : s.label === 'Kohlenhydrate' ? profile.carbsTarget : profile.fatTarget
-            return `${fmtNumber(s.value)} / ${fmtNumber(target)} g`
-          }}
-        />
-      </div>
-
-      {/* Wasser */}
-      <div className="card" style={{ marginTop: 12 }}>
-        <div className="row-between" style={{ marginBottom: 10 }}>
-          <span className="hstack" style={{ gap: 8 }}>
-            <IconDrop size={17} style={{ color: 'var(--info)' }} />
-            <span style={{ fontWeight: 700, fontSize: 14.5 }}>
-              {fmtNumber(water)} <span className="muted">/ {fmtNumber(profile.waterTargetMl)} ml</span>
+        ) : (
+          <div className="hstack" style={{ gap: 6 }}>
+            <button
+              className="icon-btn scan-topbar-btn"
+              onClick={() => {
+                setStartInScan(true)
+                setAddMeal(mealByTime())
+              }}
+              aria-label="Essen mit KI scannen"
+              title="Essen fotografieren & automatisch tracken"
+            >
+              <IconCamera size={18} />
+            </button>
+            <button className="icon-btn" onClick={() => setDate(addDays(date, -1))} aria-label="Vorheriger Tag">
+              <IconChevronLeft size={17} />
+            </button>
+            <span style={{ fontWeight: 700, fontSize: 13.5, minWidth: 64, textAlign: 'center' }}>
+              {isToday ? 'Heute' : fmtDateShort(date)}
             </span>
-          </span>
-          {water >= profile.waterTargetMl && <span className="badge badge-success">Ziel erreicht ✓</span>}
-        </div>
-        <div className="progress-track" style={{ marginBottom: 12 }}>
-          <div
-            className="progress-fill"
-            style={{ width: `${Math.min(100, (water / profile.waterTargetMl) * 100)}%`, background: 'var(--info)' }}
-          />
-        </div>
-        {isToday && (
-          <div className="water-buttons">
-            {[200, 300, 500].map((ml) => (
-              <button key={ml} className="btn btn-secondary btn-sm" onClick={() => addWater(ml)}>
-                +{ml} ml
-              </button>
-            ))}
-            <button className="btn btn-ghost btn-sm" onClick={() => addWater(-200)}>
-              −200
+            <button
+              className="icon-btn"
+              onClick={() => setDate(addDays(date, 1))}
+              disabled={isToday}
+              style={{ opacity: isToday ? 0.35 : 1 }}
+              aria-label="Nächster Tag"
+            >
+              <IconChevronRight size={17} />
             </button>
           </div>
         )}
       </div>
 
-      {/* Mahlzeiten */}
-      {MEALS.map((meal) => {
-        const entries = dayEntries.filter((e) => e.meal === meal.id)
-        const mealKcal = entries.reduce((s, e) => s + e.kcal, 0)
-        return (
-          <div key={meal.id}>
-            <div className="section-title">
-              <h2>
-                {meal.emoji} {meal.label}
-              </h2>
-              <span className="muted" style={{ fontSize: 13, fontWeight: 600 }}>
-                {fmtNumber(mealKcal)} kcal
-              </span>
-            </div>
-            <div className="list">
-              {entries.map((e) => (
-                <div key={e.id} className="list-row">
-                  <div className="grow">
-                    <div className="title">{e.name}</div>
-                    <div className="sub">
-                      {fmtNumber(e.grams)} g · P {fmtNumber(e.protein)} · K {fmtNumber(e.carbs)} · F {fmtNumber(e.fat)}
-                    </div>
-                  </div>
-                  <span style={{ fontWeight: 700, fontSize: 13.5, whiteSpace: 'nowrap' }}>{fmtNumber(e.kcal)} kcal</span>
-                  <button className="icon-btn" style={{ width: 30, height: 30 }} onClick={() => deleteFoodEntry(e.id)} aria-label="Eintrag löschen">
-                    <IconTrash size={14} />
-                  </button>
+      <div className="tour-recipes-switch" style={{ marginBottom: 14 }}>
+        <Segmented
+          options={[
+            { value: 'diary', label: '📒 Tagebuch' },
+            { value: 'recipes', label: '👨‍🍳 Rezepte & Snacks' },
+          ]}
+          value={view}
+          onChange={setView}
+        />
+      </div>
+
+      {view === 'recipes' && <Recipes />}
+      <ShoppingListSheet open={shoppingOpen} onClose={() => setShoppingOpen(false)} />
+
+      {view === 'diary' && (
+        <>
+          {/* Kalorien-Übersicht */}
+          <div className="card-hero">
+            <div className="card-row" style={{ gap: 18 }}>
+              <ProgressRing
+                size={116}
+                stroke={11}
+                progress={profile.calorieTarget > 0 ? totals.kcal / profile.calorieTarget : 0}
+                color={kcalLeft < 0 ? 'var(--warn)' : 'var(--accent)'}
+              >
+                <span style={{ fontSize: 22, fontWeight: 800 }}>{fmtNumber(totals.kcal)}</span>
+                <span className="tiny">von {fmtNumber(profile.calorieTarget)} kcal</span>
+              </ProgressRing>
+              <div style={{ flex: 1 }}>
+                <div className="eyebrow" style={{ color: 'var(--accent)' }}>Tagesbilanz</div>
+                <div style={{ fontSize: 24, fontWeight: 800, marginTop: 3 }}>
+                  {kcalLeft >= 0 ? `${fmtNumber(kcalLeft)} kcal` : `+${fmtNumber(-kcalLeft)} kcal`}
                 </div>
-              ))}
-              <button className="btn btn-ghost btn-sm btn-block" onClick={() => setAddMeal(meal.id)}>
-                <IconPlus size={14} /> Lebensmittel hinzufügen
-              </button>
+                <p className="muted" style={{ fontSize: 12.5 }}>
+                  {kcalLeft >= 0 ? 'noch übrig' : 'über deinem Ziel'}
+                </p>
+              </div>
             </div>
           </div>
-        )
-      })}
+
+          {/* Makros */}
+          <div className="card" style={{ marginTop: 12 }}>
+            <h3 style={{ marginBottom: 12 }}>Makronährstoffe</h3>
+            <DonutChart
+              size={130}
+              thickness={15}
+              segments={[
+                { label: 'Protein', value: Math.round(totals.protein), color: MACRO_COLORS.protein },
+                { label: 'Kohlenhydrate', value: Math.round(totals.carbs), color: MACRO_COLORS.carbs },
+                { label: 'Fett', value: Math.round(totals.fat), color: MACRO_COLORS.fat },
+              ]}
+              center={
+                <>
+                  <span style={{ fontSize: 17, fontWeight: 800 }}>{fmtNumber(totals.protein)} g</span>
+                  <span className="tiny">Protein</span>
+                </>
+              }
+              legendFmt={(s) => {
+                const target =
+                  s.label === 'Protein' ? profile.proteinTarget : s.label === 'Kohlenhydrate' ? profile.carbsTarget : profile.fatTarget
+                return `${fmtNumber(s.value)} / ${fmtNumber(target)} g`
+              }}
+            />
+          </div>
+
+          {/* Wasser */}
+          <div className="card" style={{ marginTop: 12 }}>
+            <div className="row-between" style={{ marginBottom: 10 }}>
+              <span className="hstack" style={{ gap: 8 }}>
+                <IconDrop size={17} style={{ color: 'var(--info)' }} />
+                <span style={{ fontWeight: 700, fontSize: 14.5 }}>
+                  {fmtNumber(water)} <span className="muted">/ {fmtNumber(profile.waterTargetMl)} ml</span>
+                </span>
+              </span>
+              {water >= profile.waterTargetMl && <span className="badge badge-success">Ziel erreicht ✓</span>}
+            </div>
+            <div className="progress-track" style={{ marginBottom: 12 }}>
+              <div
+                className="progress-fill"
+                style={{ width: `${Math.min(100, (water / profile.waterTargetMl) * 100)}%`, background: 'var(--info)' }}
+              />
+            </div>
+            {isToday && (
+              <div className="water-buttons">
+                {[200, 300, 500].map((ml) => (
+                  <button key={ml} className="btn btn-secondary btn-sm" onClick={() => addWater(ml)}>
+                    +{ml} ml
+                  </button>
+                ))}
+                <button className="btn btn-ghost btn-sm" onClick={() => addWater(-200)}>
+                  −200
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Mahlzeiten */}
+          {MEALS.map((meal) => {
+            const entries = dayEntries.filter((e) => e.meal === meal.id)
+            const mealKcal = entries.reduce((s, e) => s + e.kcal, 0)
+            return (
+              <div key={meal.id}>
+                <div className="section-title">
+                  <h2>
+                    {meal.emoji} {meal.label}
+                  </h2>
+                  <span className="muted" style={{ fontSize: 13, fontWeight: 600 }}>
+                    {fmtNumber(mealKcal)} kcal
+                  </span>
+                </div>
+                <div className="list">
+                  {entries.map((e) => (
+                    <div key={e.id} className="list-row">
+                      <div className="grow">
+                        <div className="title">{e.name}</div>
+                        <div className="sub">
+                          {fmtNumber(e.grams)} g · P {fmtNumber(e.protein)} · K {fmtNumber(e.carbs)} · F {fmtNumber(e.fat)}
+                        </div>
+                      </div>
+                      <span style={{ fontWeight: 700, fontSize: 13.5, whiteSpace: 'nowrap' }}>{fmtNumber(e.kcal)} kcal</span>
+                      <button className="icon-btn" style={{ width: 30, height: 30 }} onClick={() => deleteFoodEntry(e.id)} aria-label="Eintrag löschen">
+                        <IconTrash size={14} />
+                      </button>
+                    </div>
+                  ))}
+                  <button className="btn btn-ghost btn-sm btn-block" onClick={() => setAddMeal(meal.id)}>
+                    <IconPlus size={14} /> Lebensmittel hinzufügen
+                  </button>
+                </div>
+              </div>
+            )
+          })}
+
+        </>
+      )}
 
       <AddFoodSheet
         meal={addMeal}
